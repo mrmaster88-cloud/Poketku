@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>PoketKu — Perbelanjaan & Komitmen Bulanan</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --danger: #dc2626;
+      --ok: #15803d;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 78px; }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 17px; }
+    .badge {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    main { padding: 12px; max-width: 560px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .kpi small { color: var(--muted); display: block; font-size: 11px; }
+    .kpi strong { font-size: 15px; margin-top: 3px; display: block; }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 4px; color: #334155; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 10px; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .row-item:last-child { border-bottom: none; }
+    .pill-unpaid {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-paid {
+      background: #dcfce7;
+      color: var(--ok);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .err-box {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-top: 8px;
+      display: none;
+      word-break: break-word;
+    }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+    nav button { background: none; color: var(--muted); border-radius: 0; padding: 11px 4px; font-size: 12px; }
+    nav button.active { color: var(--primary); font-weight: 700; border-top: 2px solid var(--primary); }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .toast {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 50;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PoketKu</h1>
+    <span class="badge" id="headerBadge">Disimpan Lokal</span>
+  </header>
+  <div class="toast" id="toast"></div>
+
+  <main>
+    <!-- TAB 1: UTAMA -->
+    <section id="tab-utama" class="tab active">
+      <div class="card">
+        <label for="bulanFilter">Bulan Rekod</label>
+        <input type="month" id="bulanFilter" onchange="renderAll()" />
+        <div class="grid2" style="margin-top: 10px;">
+          <div class="kpi"><small>Duit Masuk</small><strong id="kpiMasuk">RM 0.00</strong></div>
+          <div class="kpi"><small>Belanja Resit</small><strong id="kpiBelanja">RM 0.00</strong></div>
+          <div class="kpi"><small>Komitmen Dah Bayar</small><strong id="kpiKomPaid" style="color: var(--ok);">RM 0.00</strong></div>
+          <div class="kpi"><small>Komitmen Belum Bayar</small><strong id="kpiKomUnpaid" style="color: var(--danger);">RM 0.00</strong></div>
+        </div>
+        <div class="kpi" style="margin-top: 8px; background: #ecfdf5; border-color: #a7f3d0;">
+          <small>Anggaran Baki Tunai Bersih</small>
+          <strong id="kpiBaki" style="font-size: 19px; color: #065f46;">RM 0.00</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <strong style="font-size: 14px;">Peringatan Komitmen Belum Bayar</strong>
+          <button class="btn-outline btn-sm" onclick="hantarTelegramReminder()">Hantar Telegram</button>
+        </div>
+        <div id="unpaidList" style="margin-top: 8px;"></div>
+      </div>
+
+      <div class="card">
+        <strong style="font-size: 14px;">Sambungan Google Sheets (Pilihan)</strong>
+        <label for="sheetsUrl">Google Apps Script Web App URL (https://.../exec)</label>
+        <input type="url" id="sheetsUrl" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveSettings()" />
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+          <button class="btn-outline btn-sm" onclick="saveSettings(); showToast('URL Google Sheets disimpan');">Simpan URL</button>
+          <button class="btn-outline btn-sm" onclick="syncAllToSheets()">Sync Ke Sheets</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RESIT -->
+    <section id="tab-resit" class="tab">
+      <div class="card">
+        <strong>Imbas Gambar Resit (Gemini AI)</strong>
+        <input type="file" id="resitFile" accept="image/*" capture="environment" style="margin-top: 8px;" onchange="previewResit(event)" />
+        <img id="resitPreview" alt="Pratonton resit" style="display: none; max-width: 100%; border-radius: 10px; margin-top: 8px; max-height: 220px; object-fit: contain;" />
+
+        <label for="geminiKey">Gemini API Key (AIza...)</label>
+        <div style="display: flex; gap: 6px;">
+          <input type="password" id="geminiKey" placeholder="Masukkan kunci AIza..." onchange="saveSettings()" />
+          <button class="btn-outline btn-sm" type="button" onclick="toggleKeyVisibility()">Tunjuk</button>
+        </div>
+        <button class="btn-outline" style="width: 100%; margin-top: 8px;" type="button" onclick="analyzeResitAI()">Analisis AI</button>
+        <div id="aiError" class="err-box"></div>
+      </div>
+
+      <div class="card">
+        <strong>Borang Resit Perbelanjaan</strong>
+        <label for="rTarikh">Tarikh</label>
+        <input type="date" id="rTarikh" />
+        <label for="rKedai">Kedai / Peniaga</label>
+        <input type="text" id="rKedai" placeholder="Contoh: ZUS Coffee" />
+        <label for="rKategori">Kategori</label>
+        <select id="rKategori">
+          <option>Makanan & Minuman</option>
+          <option>Minyak & Tol</option>
+          <option>Barang Dapur</option>
+          <option>Utiliti</option>
+          <option>Lain-lain</option>
+        </select>
+        <label for="rJumlah">Jumlah (RM)</label>
+        <input type="number" step="0.01" id="rJumlah" placeholder="0.00" />
+        <label for="rNota">Nota</label>
+        <input type="text" id="rNota" placeholder="Catatan ringkas" />
+        <button class="btn-primary" type="button" onclick="simpanResit()">Simpan Rekod Resit</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: REKOD & DUIT MASUK -->
+    <section id="tab-rekod" class="tab">
+      <div class="card">
+        <strong>Tambah Duit Masuk / Pendapatan</strong>
+        <label for="dTarikh">Tarikh</label>
+        <input type="date" id="dTarikh" />
+        <label for="dSumber">Sumber</label>
+        <input type="text" id="dSumber" placeholder="Contoh: Gaji Bulanan" />
+        <label for="dJumlah">Jumlah (RM)</label>
+        <input type="number" step="0.01" id="dJumlah" placeholder="6500.00" />
+        <label for="dNota">Nota</label>
+        <input type="text" id="dNota" placeholder="Catatan" />
+        <button class="btn-primary" type="button" onclick="simpanDuitMasuk()">Simpan Duit Masuk</button>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <strong>Sandaran & Eksport Data</strong>
+          <button class="btn-outline btn-sm" type="button" onclick="exportJson()">Eksport JSON</button>
+        </div>
+        <div id="transaksiList" style="margin-top: 8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: KOMITMEN -->
+    <section id="tab-komitmen" class="tab">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <strong>16 Komitmen Tetap Bulanan</strong>
+          <button class="btn-outline btn-sm" type="button" onclick="resetKomitmenBulanBaru()">Reset Bulan Baru</button>
+        </div>
+        <div id="komitmenList" style="margin-top: 8px;"></div>
+      </div>
+
+      <div class="card">
+        <strong>Tetapan Peringatan Telegram</strong>
+        <label for="tgToken">Bot Token</label>
+        <input type="text" id="tgToken" value="7448772251:AAG_3QmxfMD9EQAmBCwHHre2fEzExts-3RE" onchange="saveSettings()" />
+        <label for="tgChatId">Chat ID Anda</label>
+        <div style="display: flex; gap: 6px;">
+          <input type="text" id="tgChatId" placeholder="Contoh: 123456789" onchange="saveSettings()" />
+          <button class="btn-outline btn-sm" type="button" onclick="autoGetChatId()">Auto Kesan</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" type="button" onclick="switchTab('utama', this)">Utama</button>
+    <button type="button" onclick="switchTab('resit', this)">Resit</button>
+    <button type="button" onclick="switchTab('rekod', this)">Rekod</button>
+    <button type="button" onclick="switchTab('komitmen', this)">Komitmen</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'poketku_data_v1';
+    const DEFAULT_KOMITMEN = [
+      { id: 1, item: 'Kereta (RM 835) + Rumah (RM 880)', bulanan: 1715.00, kekerapan: 'Bulanan', tarikhAkhir: '28', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 2, item: 'Phone Bil', bulanan: 250.00, kekerapan: 'Bulanan', tarikhAkhir: '25', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 3, item: 'Belanja Moon', bulanan: 250.00, kekerapan: 'Bulanan', tarikhAkhir: '1', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 4, item: 'Minyak Petrol', bulanan: 200.00, kekerapan: 'Bulanan', tarikhAkhir: '30', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 5, item: 'Bil Api (Elektrik)', bulanan: 180.00, kekerapan: 'Bulanan', tarikhAkhir: '20', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 6, item: 'Unifi', bulanan: 166.00, kekerapan: 'Bulanan', tarikhAkhir: '25', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 7, item: 'Maintenance', bulanan: 156.00, kekerapan: 'Bulanan', tarikhAkhir: '10', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 8, item: 'Cuckoo (RM 66 + RM 55)', bulanan: 121.00, kekerapan: 'Bulanan', tarikhAkhir: '15', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 9, item: 'Netflix', bulanan: 84.80, kekerapan: 'Bulanan', tarikhAkhir: '15', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 10, item: 'Zakat', bulanan: 80.00, kekerapan: 'Bulanan', tarikhAkhir: '28', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 11, item: 'Taekwondo', bulanan: 50.00, kekerapan: 'Bulanan', tarikhAkhir: '5', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 12, item: 'SSPN-i Eriqa', bulanan: 50.00, kekerapan: 'Bulanan', tarikhAkhir: '28', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 13, item: 'Insurans', bulanan: 48.00, kekerapan: 'Bulanan', tarikhAkhir: '20', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 14, item: 'Cukai Pintu (RM 150 / 6 bln)', bulanan: 25.00, kekerapan: '6 Bulan Sekali', tarikhAkhir: '28', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 15, item: 'Bil Air', bulanan: 20.00, kekerapan: 'Bulanan', tarikhAkhir: '20', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 16, item: 'IWK (RM 90 / 6 bln)', bulanan: 15.00, kekerapan: '6 Bulan Sekali', tarikhAkhir: '28', status: 'Belum Bayar', tarikhBayar: '' }
+    ];
+
+    let state = loadState();
+    let selectedBase64 = '';
+    let selectedMime = 'image/jpeg';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            resit: Array.isArray(parsed.resit) ? parsed.resit : [],
+            duitMasuk: Array.isArray(parsed.duitMasuk) ? parsed.duitMasuk : [],
+            komitmen: Array.isArray(parsed.komitmen) && parsed.komitmen.length ? parsed.komitmen : DEFAULT_KOMITMEN.map(x => ({ ...x }))
+          };
+        }
+      } catch (e) {}
+      return { resit: [], duitMasuk: [], komitmen: DEFAULT_KOMITMEN.map(x => ({ ...x })) };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function init() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('bulanFilter').value = today.slice(0, 7);
+      document.getElementById('rTarikh').value = today;
+      document.getElementById('dTarikh').value = today;
+      document.getElementById('geminiKey').value = localStorage.getItem('pk_gemini') || '';
+      document.getElementById('tgChatId').value = localStorage.getItem('pk_chat_id') || '';
+      document.getElementById('sheetsUrl').value = localStorage.getItem('pk_sheets_url') || '';
+      if (localStorage.getItem('pk_tg_token')) {
+        document.getElementById('tgToken').value = localStorage.getItem('pk_tg_token');
+      }
+      updateBadge();
+      renderAll();
+    }
+
+    function saveSettings() {
+      localStorage.setItem('pk_gemini', document.getElementById('geminiKey').value.trim());
+      localStorage.setItem('pk_tg_token', document.getElementById('tgToken').value.trim());
+      localStorage.setItem('pk_chat_id', document.getElementById('tgChatId').value.trim());
+      const url = document.getElementById('
