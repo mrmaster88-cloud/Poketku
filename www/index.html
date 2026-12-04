@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PoketKu — Penjejak Kewangan & Komitmen</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -183,9 +184,17 @@
       padding: 11px 12px;
       margin-bottom: 8px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
 
     .item-title {
@@ -228,6 +237,30 @@
       background: var(--card-2);
       margin-top: 10px;
       display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
     }
 
     .bottom-nav {
@@ -302,13 +335,17 @@
       <h1>PoketKu</h1>
       <div class="sub" id="bulanAktifLabel">Bulan Semasa</div>
     </div>
-    <span class="badge">v1.2 Auto-Remind</span>
+    <span class="badge">v1.5 Maybank & MAE</span>
   </header>
 
   <main>
     <!-- TAB 1: UTAMA -->
     <section id="tab-utama" class="tab-panel active">
       <div class="grid-2">
+        <div class="card">
+          <div class="stat-label">Jumlah Virtual Bank</div>
+          <div class="stat-val pos" id="statTotalVBank">RM 0.00</div>
+        </div>
         <div class="card">
           <div class="stat-label">Duit Masuk Bulan Ini</div>
           <div class="stat-val pos" id="statMasuk">RM 0.00</div>
@@ -321,16 +358,57 @@
           <div class="stat-label">Komitmen Belum Bayar</div>
           <div class="stat-val warn-txt" id="statKomitmenBaki">RM 0.00</div>
         </div>
-        <div class="card">
-          <div class="stat-label">Anggaran Baki Bersih</div>
-          <div class="stat-val" id="statBakiBersih">RM 0.00</div>
+      </div>
+
+      <div class="card">
+        <h2>Virtual Bank (Maybank & MAE)</h2>
+        <div id="senaraiVirtualBank"></div>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 12px 0;" />
+
+        <h3>Pindah Dana Antara Virtual Bank</h3>
+        <label for="trDari">Dari Akaun</label>
+        <select id="trDari"></select>
+
+        <label for="trKe">Ke Akaun</label>
+        <select id="trKe"></select>
+
+        <label for="trJumlah">Jumlah Pindahan (RM)</label>
+        <input type="number" id="trJumlah" step="0.01" min="0" placeholder="0.00" />
+
+        <div class="btn-row">
+          <button onclick="pindahVirtualBank()">Pindah Dana</button>
         </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 12px 0;" />
+
+        <h3>Tambah Virtual Bank Baharu</h3>
+        <label for="vbNama">Nama Akaun Maya</label>
+        <input type="text" id="vbNama" placeholder="Contoh: Tabung Kecemasan" />
+
+        <label for="vbBaki">Baki Awal (RM)</label>
+        <input type="number" id="vbBaki" step="0.01" min="0" placeholder="0.00" />
+
+        <div class="btn-row">
+          <button class="btn-green" onclick="tambahVirtualBank()">+ Tambah Akaun</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Carta Bulanan Expense</h2>
+        <div class="item-sub" style="margin-bottom: 8px;">
+          Jumlah perbelanjaan resit & komitmen yang sudah dibayar mengikut bulan.
+        </div>
+        <canvas id="chartExpenseBulanan" height="190"></canvas>
       </div>
 
       <div class="card">
         <h2>Tambah Duit Masuk</h2>
         <label for="dmTarikh">Tarikh</label>
         <input type="date" id="dmTarikh" />
+
+        <label for="dmVBank">Masuk Ke Virtual Bank</label>
+        <select id="dmVBank"></select>
 
         <label for="dmSumber">Sumber</label>
         <input type="text" id="dmSumber" placeholder="Contoh: Gaji, Bonus, Side Income" />
@@ -384,6 +462,9 @@
         <label for="rsTarikh">Tarikh</label>
         <input type="date" id="rsTarikh" />
 
+        <label for="rsVBank">Tolak Dari Virtual Bank</label>
+        <select id="rsVBank"></select>
+
         <label for="rsKedai">Kedai / Merchant</label>
         <input type="text" id="rsKedai" placeholder="Contoh: ZUS Coffee, KFC, Lotus's" />
 
@@ -421,7 +502,7 @@
         <h2>Ringkasan Komitmen Bulanan</h2>
         <div class="grid-2" style="margin-bottom: 8px;">
           <div>
-            <div class="stat-label">Jumlah Komitmen Tetap</div>
+            <div class="stat-label">Jumlah Komitmen</div>
             <div class="stat-val" id="komitmenTotalAll">RM 3,410.80</div>
           </div>
           <div>
@@ -429,9 +510,28 @@
             <div class="stat-val pos" id="komitmenPaidCount">0 / 16</div>
           </div>
         </div>
+        <label for="kmBayarVBank">Bayar Komitmen Dari Virtual Bank</label>
+        <select id="kmBayarVBank"></select>
         <div class="btn-row">
           <button class="btn-green" onclick="hantarTelegramReminder()">Hantar Telegram</button>
           <button class="btn-ghost" onclick="resetBulanBaru()">Reset Bulan Baru</button>
+          <button class="btn-ghost" onclick="pulihKomitmenAsal()">Pulih 16 Item Asal</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tambah Komitmen Baharu</h2>
+        <label for="kmNama">Nama Komitmen</label>
+        <input type="text" id="kmNama" placeholder="Contoh: Coway, Ansuran Motor, Takaful Anak" />
+
+        <label for="kmJumlah">Jumlah Bulanan (RM)</label>
+        <input type="number" id="kmJumlah" step="0.01" min="0" placeholder="0.00" />
+
+        <label for="kmAkhir">Tarikh Akhir / Jadual</label>
+        <input type="text" id="kmAkhir" placeholder="Contoh: 15hb atau Bulanan" />
+
+        <div class="btn-row">
+          <button class="btn-green" onclick="tambahKomitmen()">+ Tambah Komitmen</button>
         </div>
       </div>
 
@@ -454,7 +554,7 @@
       </div>
 
       <div class="card">
-        <h2>Senarai 16 Komitmen Bulanan</h2>
+        <h2>Senarai Komitmen Bulanan</h2>
         <div id="senaraiKomitmen"></div>
       </div>
     </section>
@@ -475,6 +575,47 @@
       </div>
     </section>
   </main>
+
+  <!-- MODAL UBAH KOMITMEN -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin: 0 0 8px 0;">Ubah Komitmen</h3>
+      <input type="hidden" id="editKmId" />
+
+      <label for="editKmNama">Nama Komitmen</label>
+      <input type="text" id="editKmNama" />
+
+      <label for="editKmJumlah">Jumlah Bulanan (RM)</label>
+      <input type="number" id="editKmJumlah" step="0.01" min="0" />
+
+      <label for="editKmAkhir">Tarikh Akhir / Jadual</label>
+      <input type="text" id="editKmAkhir" />
+
+      <div class="btn-row">
+        <button class="btn-green" onclick="simpanEditKomitmen()">Simpan Perubahan</button>
+        <button class="btn-ghost" onclick="tutupEditModal()">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL UBAH BAKI VIRTUAL BANK -->
+  <div id="editVbModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin: 0 0 8px 0;">Laras Virtual Bank</h3>
+      <input type="hidden" id="editVbId" />
+
+      <label for="editVbNama">Nama Akaun Maya</label>
+      <input type="text" id="editVbNama" />
+
+      <label for="editVbBaki">Baki Semasa (RM)</label>
+      <input type="number" id="editVbBaki" step="0.01" />
+
+      <div class="btn-row">
+        <button class="btn-green" onclick="simpanEditVirtualBank()">Simpan Akaun</button>
+        <button class="btn-ghost" onclick="tutupEditVbModal()">Batal</button>
+      </div>
+    </div>
+  </div>
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="tab-utama" onclick="switchTab('tab-utama', this)">
@@ -498,33 +639,40 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    const DEFAULT_VIRTUAL_BANK = [
+      { id: 1, nama: 'Maybank', baki: 0.00 },
+      { id: 2, nama: 'MAE', baki: 0.00 }
+    ];
+
     const DEFAULT_KOMITMEN = [
-      { id: 1,  item: 'Pinjaman Kereta',        bulanan: 850.00,  kekerapan: 'Bulanan', tarikhAkhir: '15hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 2,  item: 'Pinjaman / Sewa Rumah',  bulanan: 950.00,  kekerapan: 'Bulanan', tarikhAkhir: '07hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 3,  item: 'Bil Telefon',            bulanan: 68.00,   kekerapan: 'Bulanan', tarikhAkhir: '20hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 4,  item: 'Petrol Bulanan',         bulanan: 300.00,  kekerapan: 'Bulanan', tarikhAkhir: 'Bulanan', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 5,  item: 'Bil Elektrik (TNB)',     bulanan: 145.00,  kekerapan: 'Bulanan', tarikhAkhir: '18hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 6,  item: 'Bil Air',                bulanan: 25.00,   kekerapan: 'Bulanan', tarikhAkhir: '22hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 7,  item: 'Internet Rumah',         bulanan: 129.00,  kekerapan: 'Bulanan', tarikhAkhir: '12hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 8,  item: 'Pinjaman Peribadi',      bulanan: 260.00,  kekerapan: 'Bulanan', tarikhAkhir: '25hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 9,  item: 'PTPTN',                  bulanan: 100.00,  kekerapan: 'Bulanan', tarikhAkhir: '28hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 10, item: 'Takaful / Insurans Diri', bulanan: 150.00, kekerapan: 'Bulanan', tarikhAkhir: '10hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 11, item: 'Tabung Anak',            bulanan: 150.00,  kekerapan: 'Bulanan', tarikhAkhir: '05hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 12, item: 'Nafkah / Keluarga',      bulanan: 150.00,  kekerapan: 'Bulanan', tarikhAkhir: '01hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 13, item: 'Penapis Air / Udara',    bulanan: 75.00,   kekerapan: 'Bulanan', tarikhAkhir: '14hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 14, item: 'Langganan Cloud / AI',   bulanan: 25.00,   kekerapan: 'Bulanan', tarikhAkhir: '19hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 15, item: 'Streaming Hiburan',      bulanan: 17.80,   kekerapan: 'Bulanan', tarikhAkhir: '21hb', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 16, item: 'Simpanan Kecemasan',     bulanan: 26.00,   kekerapan: 'Bulanan', tarikhAkhir: '27hb', status: 'Belum Bayar', tarikhBayar: '' }
+      { id: 1,  item: 'Pinjaman Kereta',         bulanan: 850.00,  kekerapan: 'Bulanan', tarikhAkhir: '15hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 2,  item: 'Pinjaman / Sewa Rumah',   bulanan: 950.00,  kekerapan: 'Bulanan', tarikhAkhir: '07hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 3,  item: 'Bil Telefon',             bulanan: 68.00,   kekerapan: 'Bulanan', tarikhAkhir: '20hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 4,  item: 'Petrol Bulanan',          bulanan: 300.00,  kekerapan: 'Bulanan', tarikhAkhir: 'Bulanan', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 5,  item: 'Bil Elektrik (TNB)',      bulanan: 145.00,  kekerapan: 'Bulanan', tarikhAkhir: '18hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 6,  item: 'Bil Air',                 bulanan: 25.00,   kekerapan: 'Bulanan', tarikhAkhir: '22hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 7,  item: 'Internet Rumah',          bulanan: 129.00,  kekerapan: 'Bulanan', tarikhAkhir: '12hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 8,  item: 'Pinjaman Peribadi',       bulanan: 260.00,  kekerapan: 'Bulanan', tarikhAkhir: '25hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 9,  item: 'PTPTN',                   bulanan: 100.00,  kekerapan: 'Bulanan', tarikhAkhir: '28hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 10, item: 'Takaful / Insurans Diri', bulanan: 150.00,  kekerapan: 'Bulanan', tarikhAkhir: '10hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 11, item: 'Tabung Anak',             bulanan: 150.00,  kekerapan: 'Bulanan', tarikhAkhir: '05hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 12, item: 'Nafkah / Keluarga',       bulanan: 150.00,  kekerapan: 'Bulanan', tarikhAkhir: '01hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 13, item: 'Penapis Air / Udara',     bulanan: 75.00,   kekerapan: 'Bulanan', tarikhAkhir: '14hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 14, item: 'Langganan Cloud / AI',    bulanan: 25.00,   kekerapan: 'Bulanan', tarikhAkhir: '19hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 15, item: 'Streaming Hiburan',       bulanan: 17.80,   kekerapan: 'Bulanan', tarikhAkhir: '21hb',    status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 16, item: 'Simpanan Kecemasan',      bulanan: 26.00,   kekerapan: 'Bulanan', tarikhAkhir: '27hb',    status: 'Belum Bayar', tarikhBayar: '' }
     ];
 
     const STORAGE_KEY = 'poketku_state_v1';
     let state = {
+      virtualBank: JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK)),
       duitMasuk: [],
       resit: [],
       komitmen: JSON.parse(JSON.stringify(DEFAULT_KOMITMEN))
     };
     let resitBase64 = '';
     let resitMimeType = 'image/jpeg';
+    let chartExpenseInstance = null;
 
     function safeStorageGet(key) {
       try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -559,12 +707,16 @@
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
+          state.virtualBank = Array.isArray(parsed.virtualBank) && parsed.virtualBank.length
+            ? parsed.virtualBank
+            : JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK));
           state.duitMasuk = Array.isArray(parsed.duitMasuk) ? parsed.duitMasuk : [];
           state.resit = Array.isArray(parsed.resit) ? parsed.resit : [];
-          state.komitmen = Array.isArray(parsed.komitmen) && parsed.komitmen.length
+          state.komitmen = Array.isArray(parsed.komitmen)
             ? parsed.komitmen
             : JSON.parse(JSON.stringify(DEFAULT_KOMITMEN));
         } catch (e) {
+          state.virtualBank = JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK));
           state.komitmen = JSON.parse(JSON.stringify(DEFAULT_KOMITMEN));
         }
       }
@@ -602,6 +754,79 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(tabId).classList.add('active');
       if (btnEl) btnEl.classList.add('active');
+      if (tabId === 'tab-utama') {
+        renderChartExpenseBulanan();
+      }
+    }
+
+    function larasBakiVirtualBank(vbId, delta) {
+      if (!vbId) return;
+      const vb = state.virtualBank.find(v => v.id === Number(vbId));
+      if (!vb) return;
+      vb.baki = Number((Number(vb.baki || 0) + Number(delta || 0)).toFixed(2));
+    }
+
+    function tambahVirtualBank() {
+      const nama = document.getElementById('vbNama').value.trim();
+      const baki = parseFloat(document.getElementById('vbBaki').value || 0);
+      if (!nama) return showToast('Masukkan nama Virtual Bank');
+      const nextId = state.virtualBank.reduce((m, v) => Math.max(m, Number(v.id || 0)), 0) + 1;
+      state.virtualBank.push({ id: nextId, nama, baki: isNaN(baki) ? 0 : baki });
+      saveState();
+      renderAll();
+      document.getElementById('vbNama').value = '';
+      document.getElementById('vbBaki').value = '';
+      showToast(`Virtual Bank "${nama}" ditambah`);
+    }
+
+    function bukaEditVbModal(id) {
+      const vb = state.virtualBank.find(v => v.id === id);
+      if (!vb) return;
+      document.getElementById('editVbId').value = vb.id;
+      document.getElementById('editVbNama').value = vb.nama;
+      document.getElementById('editVbBaki').value = Number(vb.baki || 0).toFixed(2);
+      document.getElementById('editVbModal').classList.add('open');
+    }
+
+    function tutupEditVbModal() {
+      document.getElementById('editVbModal').classList.remove('open');
+    }
+
+    function simpanEditVirtualBank() {
+      const id = Number(document.getElementById('editVbId').value);
+      const nama = document.getElementById('editVbNama').value.trim();
+      const baki = parseFloat(document.getElementById('editVbBaki').value);
+      if (!nama) return showToast('Nama akaun tidak boleh kosong');
+      if (isNaN(baki)) return showToast('Baki tidak sah');
+      const vb = state.virtualBank.find(v => v.id === id);
+      if (!vb) return;
+      vb.nama = nama;
+      vb.baki = Number(baki.toFixed(2));
+      saveState();
+      renderAll();
+      tutupEditVbModal();
+      showToast('Virtual Bank dikemas kini');
+    }
+
+    function pindahVirtualBank() {
+      const dariId = Number(document.getElementById('trDari').value);
+      const keId = Number(document.getElementById('trKe').value);
+      const jumlah = parseFloat(document.getElementById('trJumlah').value);
+
+      if (!dariId || !keId || dariId === keId) return showToast('Pilih dua akaun yang berbeza');
+      if (isNaN(jumlah) || jumlah <= 0) return showToast('Masukkan jumlah pindahan yang sah');
+
+      const dariAcc = state.virtualBank.find(v => v.id === dariId);
+      const keAcc = state.virtualBank.find(v => v.id === keId);
+      if (!dariAcc || !keAcc) return;
+
+      dariAcc.baki = Number((Number(dariAcc.baki || 0) - jumlah).toFixed(2));
+      keAcc.baki = Number((Number(keAcc.baki || 0) + jumlah).toFixed(2));
+
+      saveState();
+      renderAll();
+      document.getElementById('trJumlah').value = '';
+      showToast(`Dipindah ${formatRM(jumlah)} ke ${keAcc.nama}`);
     }
 
     async function hantarKeSheets(payload) {
@@ -623,6 +848,7 @@
 
     async function tambahDuitMasuk() {
       const tarikh = document.getElementById('dmTarikh').value || todayISO();
+      const vbId = Number(document.getElementById('dmVBank').value);
       const sumber = document.getElementById('dmSumber').value.trim();
       const jumlah = parseFloat(document.getElementById('dmJumlah').value);
       const nota = document.getElementById('dmNota').value.trim();
@@ -630,8 +856,19 @@
       if (!sumber) return showToast('Masukkan sumber duit masuk');
       if (isNaN(jumlah) || jumlah <= 0) return showToast('Masukkan jumlah yang sah');
 
-      const rekod = { id: Date.now(), tarikh, sumber, jumlah, nota };
+      const vbObj = state.virtualBank.find(v => v.id === vbId);
+      const rekod = {
+        id: Date.now(),
+        tarikh,
+        sumber,
+        jumlah,
+        nota,
+        vbId: vbObj ? vbObj.id : null,
+        vbNama: vbObj ? vbObj.nama : ''
+      };
+
       state.duitMasuk.unshift(rekod);
+      if (vbObj) larasBakiVirtualBank(vbObj.id, jumlah);
       saveState();
       renderAll();
 
@@ -640,10 +877,14 @@
       document.getElementById('dmNota').value = '';
 
       const synced = await hantarKeSheets({ action: 'add_duit_masuk', ...rekod });
-      showToast(synced ? 'Duit masuk disimpan & dihantar ke Sheets' : 'Duit masuk disimpan secara lokal');
+      showToast(synced ? 'Duit masuk disimpan & dihantar ke Sheets' : 'Duit masuk disimpan & baki dikemas kini');
     }
 
     function padamDuitMasuk(id) {
+      const item = state.duitMasuk.find(x => x.id === id);
+      if (item && item.vbId) {
+        larasBakiVirtualBank(item.vbId, -Number(item.jumlah || 0));
+      }
       state.duitMasuk = state.duitMasuk.filter(x => x.id !== id);
       saveState();
       renderAll();
@@ -727,6 +968,7 @@
 
     async function simpanResit() {
       const tarikh = document.getElementById('rsTarikh').value || todayISO();
+      const vbId = Number(document.getElementById('rsVBank').value);
       const kedai = document.getElementById('rsKedai').value.trim();
       const kategori = document.getElementById('rsKategori').value;
       const jumlah = parseFloat(document.getElementById('rsJumlah').value);
@@ -735,8 +977,20 @@
       if (!kedai) return showToast('Masukkan nama kedai');
       if (isNaN(jumlah) || jumlah <= 0) return showToast('Masukkan jumlah resit yang sah');
 
-      const rekod = { id: Date.now(), tarikh, kedai, kategori, jumlah, nota };
+      const vbObj = state.virtualBank.find(v => v.id === vbId);
+      const rekod = {
+        id: Date.now(),
+        tarikh,
+        kedai,
+        kategori,
+        jumlah,
+        nota,
+        vbId: vbObj ? vbObj.id : null,
+        vbNama: vbObj ? vbObj.nama : ''
+      };
+
       state.resit.unshift(rekod);
+      if (vbObj) larasBakiVirtualBank(vbObj.id, -jumlah);
       saveState();
       renderAll();
 
@@ -748,26 +1002,128 @@
       resitBase64 = '';
 
       const synced = await hantarKeSheets({ action: 'add_resit', ...rekod });
-      showToast(synced ? 'Resit disimpan & dihantar ke Sheets' : 'Resit disimpan secara lokal');
+      showToast(synced ? 'Resit disimpan & dihantar ke Sheets' : 'Resit disimpan & baki dikemas kini');
     }
 
     function padamResit(id) {
+      const item = state.resit.find(x => x.id === id);
+      if (item && item.vbId) {
+        larasBakiVirtualBank(item.vbId, Number(item.jumlah || 0));
+      }
       state.resit = state.resit.filter(x => x.id !== id);
       saveState();
       renderAll();
       showToast('Rekod resit dipadam');
     }
 
+    function tambahKomitmen() {
+      const item = document.getElementById('kmNama').value.trim();
+      const bulanan = parseFloat(document.getElementById('kmJumlah').value);
+      const tarikhAkhir = document.getElementById('kmAkhir').value.trim() || 'Bulanan';
+
+      if (!item) return showToast('Masukkan nama komitmen');
+      if (isNaN(bulanan) || bulanan <= 0) return showToast('Masukkan jumlah bulanan yang sah');
+
+      const nextId = state.komitmen.reduce((m, k) => Math.max(m, Number(k.id || 0)), 0) + 1;
+      state.komitmen.push({
+        id: nextId,
+        item,
+        bulanan,
+        kekerapan: 'Bulanan',
+        tarikhAkhir,
+        status: 'Belum Bayar',
+        tarikhBayar: '',
+        vbId: null
+      });
+
+      saveState();
+      renderAll();
+      syncKomitmenKeSheets();
+
+      document.getElementById('kmNama').value = '';
+      document.getElementById('kmJumlah').value = '';
+      document.getElementById('kmAkhir').value = '';
+      showToast(`Komitmen "${item}" ditambah`);
+    }
+
+    function bukaEditModal(id) {
+      const k = state.komitmen.find(x => x.id === id);
+      if (!k) return;
+      document.getElementById('editKmId').value = k.id;
+      document.getElementById('editKmNama').value = k.item;
+      document.getElementById('editKmJumlah').value = Number(k.bulanan || 0).toFixed(2);
+      document.getElementById('editKmAkhir').value = k.tarikhAkhir || '';
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function tutupEditModal() {
+      document.getElementById('editModal').classList.remove('open');
+    }
+
+    function simpanEditKomitmen() {
+      const id = Number(document.getElementById('editKmId').value);
+      const item = document.getElementById('editKmNama').value.trim();
+      const bulanan = parseFloat(document.getElementById('editKmJumlah').value);
+      const tarikhAkhir = document.getElementById('editKmAkhir').value.trim() || 'Bulanan';
+
+      if (!item) return showToast('Nama komitmen tidak boleh kosong');
+      if (isNaN(bulanan) || bulanan < 0) return showToast('Jumlah tidak sah');
+
+      const k = state.komitmen.find(x => x.id === id);
+      if (!k) return;
+
+      k.item = item;
+      k.bulanan = bulanan;
+      k.tarikhAkhir = tarikhAkhir;
+
+      saveState();
+      renderAll();
+      tutupEditModal();
+      syncKomitmenKeSheets();
+      showToast('Komitmen berjaya dikemas kini');
+    }
+
+    function buangKomitmen(id) {
+      const k = state.komitmen.find(x => x.id === id);
+      if (!k) return;
+      if (!confirm(`Buang komitmen "${k.item}" (${formatRM(k.bulanan)})?`)) return;
+
+      state.komitmen = state.komitmen.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      syncKomitmenKeSheets();
+      showToast(`"${k.item}" dibuang`);
+    }
+
+    function pulihKomitmenAsal() {
+      if (!confirm('Pulihkan semula 16 komitmen lalai (RM 3,410.80)?')) return;
+      state.komitmen = JSON.parse(JSON.stringify(DEFAULT_KOMITMEN));
+      saveState();
+      renderAll();
+      syncKomitmenKeSheets();
+      showToast('16 komitmen asal dipulihkan');
+    }
+
     async function toggleKomitmenStatus(id) {
       const itemObj = state.komitmen.find(k => k.id === id);
       if (!itemObj) return;
 
+      const selectedVbId = Number(document.getElementById('kmBayarVBank').value);
+
       if (itemObj.status === 'Dah Bayar') {
+        if (itemObj.vbId) {
+          larasBakiVirtualBank(itemObj.vbId, Number(itemObj.bulanan || 0));
+        }
         itemObj.status = 'Belum Bayar';
         itemObj.tarikhBayar = '';
+        itemObj.vbId = null;
       } else {
         itemObj.status = 'Dah Bayar';
         itemObj.tarikhBayar = todayISO();
+        itemObj.vbId = selectedVbId || null;
+        if (itemObj.vbId) {
+          larasBakiVirtualBank(itemObj.vbId, -Number(itemObj.bulanan || 0));
+        }
       }
 
       saveState();
@@ -791,10 +1147,11 @@
     }
 
     function resetBulanBaru() {
-      if (!confirm('Reset semua 16 komitmen kepada Belum Bayar untuk bulan baharu?')) return;
+      if (!confirm('Reset semua komitmen kepada Belum Bayar untuk bulan baharu?')) return;
       state.komitmen.forEach(k => {
         k.status = 'Belum Bayar';
         k.tarikhBayar = '';
+        k.vbId = null;
       });
       saveState();
       renderAll();
@@ -872,9 +1229,12 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (!parsed || typeof parsed !== 'object') throw new Error('Format tidak sah');
+          state.virtualBank = Array.isArray(parsed.virtualBank) && parsed.virtualBank.length
+            ? parsed.virtualBank
+            : JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK));
           state.duitMasuk = Array.isArray(parsed.duitMasuk) ? parsed.duitMasuk : [];
           state.resit = Array.isArray(parsed.resit) ? parsed.resit : [];
-          state.komitmen = Array.isArray(parsed.komitmen) && parsed.komitmen.length
+          state.komitmen = Array.isArray(parsed.komitmen)
             ? parsed.komitmen
             : JSON.parse(JSON.stringify(DEFAULT_KOMITMEN));
           saveState();
@@ -888,8 +1248,9 @@
     }
 
     function resetSemuaData() {
-      if (!confirm('Padam semua rekod duit masuk, resit, dan reset komitmen?')) return;
+      if (!confirm('Padam semua rekod duit masuk, resit, virtual bank, dan reset komitmen?')) return;
       state = {
+        virtualBank: JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK)),
         duitMasuk: [],
         resit: [],
         komitmen: JSON.parse(JSON.stringify(DEFAULT_KOMITMEN))
@@ -899,6 +1260,94 @@
       showToast('Semua data telah direset');
     }
 
+    function renderVirtualBankSelects() {
+      const opts = state.virtualBank.map(v => `<option value="${v.id}">${escapeHtml(v.nama)} (${formatRM(v.baki)})</option>`).join('');
+      ['dmVBank', 'rsVBank', 'kmBayarVBank', 'trDari', 'trKe'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prevVal = el.value;
+        el.innerHTML = opts;
+        if (prevVal && Array.from(el.options).some(o => o.value === prevVal)) {
+          el.value = prevVal;
+        } else if (id === 'trKe' && el.options.length > 1) {
+          el.selectedIndex = 1;
+        }
+      });
+    }
+
+    function renderChartExpenseBulanan() {
+      const canvas = document.getElementById('chartExpenseBulanan');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const year = new Date().getFullYear();
+      const bulanLabels = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+      const expenseBulanan = Array(12).fill(0);
+
+      (state.resit || []).forEach(r => {
+        if (!r.tarikh) return;
+        const parts = String(r.tarikh).split('-');
+        if (parts.length >= 2) {
+          const y = parseInt(parts[0], 10);
+          const mIdx = parseInt(parts[1], 10) - 1;
+          if (y === year && mIdx >= 0 && mIdx < 12) {
+            expenseBulanan[mIdx] += Number(r.jumlah || 0);
+          }
+        }
+      });
+
+      (state.komitmen || []).forEach(k => {
+        if (k.status !== 'Dah Bayar' || !k.tarikhBayar) return;
+        const parts = String(k.tarikhBayar).split('-');
+        if (parts.length >= 2) {
+          const y = parseInt(parts[0], 10);
+          const mIdx = parseInt(parts[1], 10) - 1;
+          if (y === year && mIdx >= 0 && mIdx < 12) {
+            expenseBulanan[mIdx] += Number(k.bulanan || 0);
+          }
+        }
+      });
+
+      const ctx = canvas.getContext('2d');
+      if (chartExpenseInstance) {
+        chartExpenseInstance.destroy();
+      }
+
+      chartExpenseInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: bulanLabels,
+          datasets: [{
+            label: `Expense ${year} (RM)`,
+            data: expenseBulanan.map(v => Number(v.toFixed(2))),
+            backgroundColor: 'rgba(239, 68, 68, 0.55)',
+            borderColor: '#f87171',
+            borderWidth: 1.5,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              labels: { color: '#e2e8f0', font: { size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#94a3b8', font: { size: 10 } },
+              grid: { color: 'rgba(148, 163, 184, 0.1)' }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#94a3b8', font: { size: 10 } },
+              grid: { color: 'rgba(148, 163, 184, 0.12)' }
+            }
+          }
+        }
+      });
+    }
+
     function renderAll() {
       const now = new Date();
       document.getElementById('bulanAktifLabel').textContent = now.toLocaleDateString('ms-MY', {
@@ -906,24 +1355,38 @@
         year: 'numeric'
       });
 
+      const totalVBank = state.virtualBank.reduce((s, v) => s + Number(v.baki || 0), 0);
       const totalMasuk = state.duitMasuk.reduce((s, x) => s + Number(x.jumlah || 0), 0);
       const totalResit = state.resit.reduce((s, x) => s + Number(x.jumlah || 0), 0);
       const unpaidItems = state.komitmen.filter(k => k.status !== 'Dah Bayar');
       const totalKomitmenBaki = unpaidItems.reduce((s, k) => s + Number(k.bulanan || 0), 0);
       const totalKomitmenSemua = state.komitmen.reduce((s, k) => s + Number(k.bulanan || 0), 0);
-      const bakiBersih = totalMasuk - totalResit - totalKomitmenBaki;
 
+      document.getElementById('statTotalVBank').textContent = formatRM(totalVBank);
       document.getElementById('statMasuk').textContent = formatRM(totalMasuk);
       document.getElementById('statResit').textContent = formatRM(totalResit);
       document.getElementById('statKomitmenBaki').textContent = formatRM(totalKomitmenBaki);
 
-      const elBaki = document.getElementById('statBakiBersih');
-      elBaki.textContent = formatRM(bakiBersih);
-      elBaki.className = 'stat-val ' + (bakiBersih >= 0 ? 'pos' : 'neg');
-
       document.getElementById('komitmenTotalAll').textContent = formatRM(totalKomitmenSemua);
       document.getElementById('komitmenPaidCount').textContent =
         `${state.komitmen.length - unpaidItems.length} / ${state.komitmen.length}`;
+
+      const vbContainer = document.getElementById('senaraiVirtualBank');
+      vbContainer.innerHTML = state.virtualBank.length
+        ? state.virtualBank.map(v => `
+            <div class="list-item">
+              <div>
+                <div class="item-title">${escapeHtml(v.nama)}</div>
+                <div class="item-sub ${Number(v.baki || 0) >= 0 ? 'pos' : 'neg'}" style="font-weight: 700; font-size: 0.85rem;">
+                  ${formatRM(v.baki)}
+                </div>
+              </div>
+              <button class="btn-ghost" style="padding: 6px 10px; font-size: 0.75rem;" onclick="bukaEditVbModal(${v.id})">Laras</button>
+            </div>
+          `).join('')
+        : '<div class="empty-msg">Tiada Virtual Bank.</div>';
+
+      renderVirtualBankSelects();
 
       const dmContainer = document.getElementById('senaraiDuitMasuk');
       dmContainer.innerHTML = state.duitMasuk.length
@@ -931,7 +1394,7 @@
             <div class="list-item">
               <div>
                 <div class="item-title">${escapeHtml(x.sumber)} — <span class="pos">${formatRM(x.jumlah)}</span></div>
-                <div class="item-sub">${escapeHtml(x.tarikh)}${x.nota ? ' • ' + escapeHtml(x.nota) : ''}</div>
+                <div class="item-sub">${escapeHtml(x.tarikh)}${x.vbNama ? ' • ' + escapeHtml(x.vbNama) : ''}${x.nota ? ' • ' + escapeHtml(x.nota) : ''}</div>
               </div>
               <button class="btn-red" style="padding: 6px 10px; font-size: 0.75rem;" onclick="padamDuitMasuk(${x.id})">Padam</button>
             </div>
@@ -944,7 +1407,7 @@
             <div class="list-item">
               <div>
                 <div class="item-title">${escapeHtml(x.kedai)} — <span class="neg">${formatRM(x.jumlah)}</span></div>
-                <div class="item-sub">${escapeHtml(x.tarikh)} • ${escapeHtml(x.kategori)}${x.nota ? ' • ' + escapeHtml(x.nota) : ''}</div>
+                <div class="item-sub">${escapeHtml(x.tarikh)} • ${escapeHtml(x.kategori)}${x.vbNama ? ' • ' + escapeHtml(x.vbNama) : ''}${x.nota ? ' • ' + escapeHtml(x.nota) : ''}</div>
               </div>
               <button class="btn-red" style="padding: 6px 10px; font-size: 0.75rem;" onclick="padamResit(${x.id})">Padam</button>
             </div>
@@ -952,23 +1415,29 @@
         : '<div class="empty-msg">Belum ada rekod resit bulan ini.</div>';
 
       const kmContainer = document.getElementById('senaraiKomitmen');
-      kmContainer.innerHTML = state.komitmen.map(k => {
-        const isPaid = k.status === 'Dah Bayar';
-        return `
-          <div class="list-item">
-            <div>
-              <div class="item-title">${k.id}. ${escapeHtml(k.item)} — ${formatRM(k.bulanan)}</div>
-              <div class="item-sub">Akhir: ${escapeHtml(k.tarikhAkhir || '-')}${isPaid && k.tarikhBayar ? ' • Dibayar: ' + escapeHtml(k.tarikhBayar) : ''}</div>
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="${isPaid ? 'pill-paid' : 'pill-unpaid'}">${isPaid ? 'Dah Bayar' : 'Belum Bayar'}</span>
-              <button class="${isPaid ? 'btn-ghost' : 'btn-green'}" style="padding: 6px 10px; font-size: 0.75rem;" onclick="toggleKomitmenStatus(${k.id})">
-                ${isPaid ? 'Batal' : 'Bayar'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      kmContainer.innerHTML = state.komitmen.length
+        ? state.komitmen.map((k, idx) => {
+            const isPaid = k.status === 'Dah Bayar';
+            return `
+              <div class="list-item">
+                <div>
+                  <div class="item-title">${idx + 1}. ${escapeHtml(k.item)} — ${formatRM(k.bulanan)}</div>
+                  <div class="item-sub">Akhir: ${escapeHtml(k.tarikhAkhir || '-')}${isPaid && k.tarikhBayar ? ' • Dibayar: ' + escapeHtml(k.tarikhBayar) : ''}</div>
+                </div>
+                <div class="item-actions">
+                  <span class="${isPaid ? 'pill-paid' : 'pill-unpaid'}">${isPaid ? 'Dah Bayar' : 'Belum Bayar'}</span>
+                  <button class="${isPaid ? 'btn-ghost' : 'btn-green'}" style="padding: 6px 10px; font-size: 0.75rem;" onclick="toggleKomitmenStatus(${k.id})">
+                    ${isPaid ? 'Batal' : 'Bayar'}
+                  </button>
+                  <button class="btn-ghost" style="padding: 6px 10px; font-size: 0.75rem;" onclick="bukaEditModal(${k.id})">Ubah</button>
+                  <button class="btn-red" style="padding: 6px 10px; font-size: 0.75rem;" onclick="buangKomitmen(${k.id})">Buang</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="empty-msg">Tiada komitmen disenaraikan. Tambah baharu atau tekan "Pulih 16 Item Asal".</div>';
+
+      renderChartExpenseBulanan();
     }
 
     function escapeHtml(str) {
