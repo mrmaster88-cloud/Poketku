@@ -18,7 +18,7 @@
       --border: #e2e8f0;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 78px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 82px; }
     header {
       background: var(--primary);
       color: #fff;
@@ -74,11 +74,12 @@
       font-weight: 600;
       font-size: 14px;
       cursor: pointer;
+      touch-action: manipulation;
     }
     .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 10px; }
-    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:active { background: var(--primary-dark); }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
     .row-item {
       display: flex;
       justify-content: space-between;
@@ -91,7 +92,7 @@
     .pill-unpaid {
       background: #fee2e2;
       color: var(--danger);
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 8px;
       font-size: 12px;
       font-weight: 700;
@@ -100,7 +101,7 @@
     .pill-paid {
       background: #dcfce7;
       color: var(--ok);
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 8px;
       font-size: 12px;
       font-weight: 700;
@@ -128,13 +129,13 @@
       grid-template-columns: repeat(4, 1fr);
       z-index: 30;
     }
-    nav button { background: none; color: var(--muted); border-radius: 0; padding: 11px 4px; font-size: 12px; }
+    nav button { background: none; color: var(--muted); border-radius: 0; padding: 12px 4px; font-size: 12px; }
     nav button.active { color: var(--primary); font-weight: 700; border-top: 2px solid var(--primary); }
     .tab { display: none; }
     .tab.active { display: block; }
     .toast {
       position: fixed;
-      top: 60px;
+      top: 62px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
@@ -177,7 +178,7 @@
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
           <strong style="font-size: 14px;">Peringatan Komitmen Belum Bayar</strong>
-          <button class="btn-outline btn-sm" onclick="hantarTelegramReminder()">Hantar Telegram</button>
+          <button class="btn-outline btn-sm" type="button" onclick="hantarTelegramReminder()">Hantar Telegram</button>
         </div>
         <div id="unpaidList" style="margin-top: 8px;"></div>
       </div>
@@ -187,8 +188,8 @@
         <label for="sheetsUrl">Google Apps Script Web App URL (https://.../exec)</label>
         <input type="url" id="sheetsUrl" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveSettings()" />
         <div style="display: flex; gap: 8px; margin-top: 8px;">
-          <button class="btn-outline btn-sm" onclick="saveSettings(); showToast('URL Google Sheets disimpan');">Simpan URL</button>
-          <button class="btn-outline btn-sm" onclick="syncAllToSheets()">Sync Ke Sheets</button>
+          <button class="btn-outline btn-sm" type="button" onclick="saveSettings(); showToast('URL Google Sheets disimpan');">Simpan URL</button>
+          <button class="btn-outline btn-sm" type="button" onclick="syncAllToSheets()">Sync Ke Sheets</button>
         </div>
       </div>
     </section>
@@ -217,8 +218,8 @@
         <input type="text" id="rKedai" placeholder="Contoh: ZUS Coffee" />
         <label for="rKategori">Kategori</label>
         <select id="rKategori">
-          <option>Makanan & Minuman</option>
-          <option>Minyak & Tol</option>
+          <option>Makanan &amp; Minuman</option>
+          <option>Minyak &amp; Tol</option>
           <option>Barang Dapur</option>
           <option>Utiliti</option>
           <option>Lain-lain</option>
@@ -248,7 +249,7 @@
 
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-          <strong>Sandaran & Eksport Data</strong>
+          <strong>Sandaran &amp; Eksport Data</strong>
           <button class="btn-outline btn-sm" type="button" onclick="exportJson()">Eksport JSON</button>
         </div>
         <div id="transaksiList" style="margin-top: 8px;"></div>
@@ -306,13 +307,21 @@
       { id: 16, item: 'IWK (RM 90 / 6 bln)', bulanan: 15.00, kekerapan: '6 Bulan Sekali', tarikhAkhir: '28', status: 'Belum Bayar', tarikhBayar: '' }
     ];
 
-    let state = loadState();
+    let state = { resit: [], duitMasuk: [], komitmen: DEFAULT_KOMITMEN.map(x => ({ ...x })) };
     let selectedBase64 = '';
     let selectedMime = 'image/jpeg';
 
+    function safeStorageGet(k) {
+      try { return localStorage.getItem(k) || ''; } catch (e) { return ''; }
+    }
+
+    function safeStorageSet(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = safeStorageGet(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           return {
@@ -326,26 +335,327 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      safeStorageSet(STORAGE_KEY, JSON.stringify(state));
     }
 
     function init() {
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById('bulanFilter').value = today.slice(0, 7);
-      document.getElementById('rTarikh').value = today;
-      document.getElementById('dTarikh').value = today;
-      document.getElementById('geminiKey').value = localStorage.getItem('pk_gemini') || '';
-      document.getElementById('tgChatId').value = localStorage.getItem('pk_chat_id') || '';
-      document.getElementById('sheetsUrl').value = localStorage.getItem('pk_sheets_url') || '';
-      if (localStorage.getItem('pk_tg_token')) {
-        document.getElementById('tgToken').value = localStorage.getItem('pk_tg_token');
+      try {
+        state = loadState();
+        const today = new Date().toISOString().slice(0, 10);
+        const bulanEl = document.getElementById('bulanFilter');
+        if (bulanEl && !bulanEl.value) bulanEl.value = today.slice(0, 7);
+        const rTarikhEl = document.getElementById('rTarikh');
+        if (rTarikhEl && !rTarikhEl.value) rTarikhEl.value = today;
+        const dTarikhEl = document.getElementById('dTarikh');
+        if (dTarikhEl && !dTarikhEl.value) dTarikhEl.value = today;
+
+        document.getElementById('geminiKey').value = safeStorageGet('pk_gemini');
+        document.getElementById('tgChatId').value = safeStorageGet('pk_chat_id');
+        document.getElementById('sheetsUrl').value = safeStorageGet('pk_sheets_url');
+        const savedToken = safeStorageGet('pk_tg_token');
+        if (savedToken) document.getElementById('tgToken').value = savedToken;
+
+        updateBadge();
+        renderAll();
+      } catch (err) {
+        alert('Ralat mula PoketKu: ' + err.message);
       }
-      updateBadge();
-      renderAll();
     }
 
     function saveSettings() {
-      localStorage.setItem('pk_gemini', document.getElementById('geminiKey').value.trim());
-      localStorage.setItem('pk_tg_token', document.getElementById('tgToken').value.trim());
-      localStorage.setItem('pk_chat_id', document.getElementById('tgChatId').value.trim());
-      const url = document.getElementById('
+      safeStorageSet('pk_gemini', document.getElementById('geminiKey').value.trim());
+      safeStorageSet('pk_tg_token', document.getElementById('tgToken').value.trim());
+      safeStorageSet('pk_chat_id', document.getElementById('tgChatId').value.trim());
+      safeStorageSet('pk_sheets_url', document.getElementById('sheetsUrl').value.trim());
+      updateBadge();
+    }
+
+    function updateBadge() {
+      const url = safeStorageGet('pk_sheets_url');
+      document.getElementById('headerBadge').textContent = url ? 'Sheets URL Sedia' : 'Disimpan Lokal';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById('tab-' + name);
+      if (target) target.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function toggleKeyVisibility() {
+      const inp = document.getElementById('geminiKey');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function renderAll() {
+      const bulan = document.getElementById('bulanFilter').value || new Date().toISOString().slice(0, 7);
+      const resitBulan = state.resit.filter(r => (r.tarikh || '').startsWith(bulan));
+      const duitBulan = state.duitMasuk.filter(d => (d.tarikh || '').startsWith(bulan));
+
+      const totalMasuk = duitBulan.reduce((s, d) => s + Number(d.jumlah || 0), 0) || 6500;
+      const totalBelanja = resitBulan.reduce((s, r) => s + Number(r.jumlah || 0), 0);
+      const paidList = state.komitmen.filter(k => k.status === 'Dah Bayar');
+      const unpaidList = state.komitmen.filter(k => k.status !== 'Dah Bayar');
+      const totalPaid = paidList.reduce((s, k) => s + Number(k.bulanan || 0), 0);
+      const totalUnpaid = unpaidList.reduce((s, k) => s + Number(k.bulanan || 0), 0);
+      const baki = totalMasuk - totalBelanja - totalPaid - totalUnpaid;
+
+      document.getElementById('kpiMasuk').textContent = 'RM ' + totalMasuk.toFixed(2);
+      document.getElementById('kpiBelanja').textContent = 'RM ' + totalBelanja.toFixed(2);
+      document.getElementById('kpiKomPaid').textContent = 'RM ' + totalPaid.toFixed(2);
+      document.getElementById('kpiKomUnpaid').textContent = 'RM ' + totalUnpaid.toFixed(2);
+      document.getElementById('kpiBaki').textContent = 'RM ' + baki.toFixed(2);
+
+      document.getElementById('unpaidList').innerHTML = unpaidList.length
+        ? unpaidList.map(k => `
+            <div class="row-item">
+              <div>
+                <div style="font-weight: 600; font-size: 13px;">${escapeHtml(k.item)}</div>
+                <small style="color: var(--muted);">RM ${Number(k.bulanan).toFixed(2)} • Tarikh Akhir: ${escapeHtml(k.tarikhAkhir || '-')}</small>
+              </div>
+              <button class="pill-unpaid" type="button" onclick="ubahStatusKomitmen(${k.id}, 'Dah Bayar')">Tanda Bayar</button>
+            </div>`).join('')
+        : '<div style="color: var(--ok); font-size: 13px; padding: 8px 0;">Semua komitmen bulan ini telah dibayar!</div>';
+
+      document.getElementById('komitmenList').innerHTML = state.komitmen.map(k => {
+        const isPaid = k.status === 'Dah Bayar';
+        return `
+          <div class="row-item">
+            <div>
+              <div style="font-weight: 600; font-size: 13px;">${escapeHtml(k.item)}</div>
+              <small style="color: var(--muted);">RM ${Number(k.bulanan).toFixed(2)} (${escapeHtml(k.kekerapan)}) ${k.tarikhBayar ? '• Dibayar ' + escapeHtml(k.tarikhBayar) : ''}</small>
+            </div>
+            <button class="${isPaid ? 'pill-paid' : 'pill-unpaid'}" type="button" onclick="ubahStatusKomitmen(${k.id}, '${isPaid ? 'Belum Bayar' : 'Dah Bayar'}')">
+              ${isPaid ? 'Dah Bayar' : 'Belum Bayar'}
+            </button>
+          </div>`;
+      }).join('');
+
+      document.getElementById('transaksiList').innerHTML = resitBulan.length
+        ? resitBulan.slice().reverse().map(r => `
+            <div class="row-item">
+              <div>
+                <div style="font-weight: 600; font-size: 13px;">${escapeHtml(r.kedai)}</div>
+                <small style="color: var(--muted);">${escapeHtml(r.tarikh)} • ${escapeHtml(r.kategori)}${r.nota ? ' • ' + escapeHtml(r.nota) : ''}</small>
+              </div>
+              <strong>RM ${Number(r.jumlah).toFixed(2)}</strong>
+            </div>`).join('')
+        : '<small style="color: var(--muted);">Tiada rekod resit untuk bulan ini.</small>';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function simpanResit() {
+      const payload = {
+        tarikh: document.getElementById('rTarikh').value,
+        kedai: document.getElementById('rKedai').value.trim(),
+        kategori: document.getElementById('rKategori').value,
+        jumlah: parseFloat(document.getElementById('rJumlah').value) || 0,
+        nota: document.getElementById('rNota').value.trim()
+      };
+      if (!payload.kedai || payload.jumlah <= 0) return showToast('Sila isi nama kedai dan jumlah');
+      state.resit.push(payload);
+      saveState();
+      postToSheets({ action: 'add_resit', ...payload });
+      document.getElementById('rKedai').value = '';
+      document.getElementById('rJumlah').value = '';
+      document.getElementById('rNota').value = '';
+      renderAll();
+      showToast('Rekod resit disimpan!');
+    }
+
+    function simpanDuitMasuk() {
+      const payload = {
+        tarikh: document.getElementById('dTarikh').value,
+        sumber: document.getElementById('dSumber').value.trim(),
+        jumlah: parseFloat(document.getElementById('dJumlah').value) || 0,
+        nota: document.getElementById('dNota').value.trim()
+      };
+      if (!payload.sumber || payload.jumlah <= 0) return showToast('Sila isi sumber dan jumlah');
+      state.duitMasuk.push(payload);
+      saveState();
+      postToSheets({ action: 'add_duit_masuk', ...payload });
+      document.getElementById('dSumber').value = '';
+      document.getElementById('dJumlah').value = '';
+      document.getElementById('dNota').value = '';
+      renderAll();
+      showToast('Duit masuk disimpan!');
+    }
+
+    function ubahStatusKomitmen(id, status) {
+      const item = state.komitmen.find(k => k.id === id);
+      if (!item) return;
+      item.status = status;
+      item.tarikhBayar = status === 'Dah Bayar' ? new Date().toISOString().slice(0, 10) : '';
+      saveState();
+      postToSheets({ action: 'update_komitmen', item: item.item, status: item.status, paidDate: item.tarikhBayar });
+      renderAll();
+      showToast('Status: ' + status);
+    }
+
+    function resetKomitmenBulanBaru() {
+      if (!confirm('Tetapkan semula semua 16 komitmen kepada Belum Bayar?')) return;
+      state.komitmen.forEach(k => {
+        k.status = 'Belum Bayar';
+        k.tarikhBayar = '';
+      });
+      saveState();
+      renderAll();
+      showToast('Semua komitmen ditetapkan semula');
+    }
+
+    function postToSheets(bodyObj) {
+      const url = safeStorageGet('pk_sheets_url').trim();
+      if (!url || !url.startsWith('http')) return;
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyObj)
+      }).catch(() => {});
+    }
+
+    function syncAllToSheets() {
+      const url = safeStorageGet('pk_sheets_url').trim();
+      if (!url) return showToast('Masukkan Google Sheets Web App URL dahulu');
+      postToSheets({ action: 'sync_komitmen', komitmen: state.komitmen });
+      showToast('Permintaan sync dihantar ke Google Sheets');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'poketku-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+    }
+
+    function previewResit(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedMime = file.type || 'image/jpeg';
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = document.getElementById('resitPreview');
+        img.src = ev.target.result;
+        img.style.display = 'block';
+        selectedBase64 = (ev.target.result || '').split(',')[1] || '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function analyzeResitAI() {
+      saveSettings();
+      const key = document.getElementById('geminiKey').value.trim();
+      const errEl = document.getElementById('aiError');
+      errEl.style.display = 'none';
+      errEl.textContent = '';
+
+      if (!selectedBase64) {
+        errEl.textContent = 'Sila ambil atau pilih gambar resit dahulu.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (!key) {
+        errEl.textContent = 'Masukkan Gemini API Key dahulu.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      showToast('Menganalisis resit...');
+      try {
+        const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key);
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: 'Baca resit ini dan pulangkan JSON sah sahaja tanpa markdown: {"tarikh":"YYYY-MM-DD","kedai":"","kategori":"Makanan & Minuman|Minyak & Tol|Barang Dapur|Utiliti|Lain-lain","jumlah":0.00,"nota":""}' },
+                { inline_data: { mime_type: selectedMime, data: selectedBase64 } }
+              ]
+            }]
+          })
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status + ' — ' + (json.error?.message || JSON.stringify(json)));
+        }
+        const raw = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(raw.replace(/```json|```/gi, '').trim());
+        if (parsed.tarikh) document.getElementById('rTarikh').value = parsed.tarikh;
+        if (parsed.kedai) document.getElementById('rKedai').value = parsed.kedai;
+        if (parsed.kategori) document.getElementById('rKategori').value = parsed.kategori;
+        if (parsed.jumlah) document.getElementById('rJumlah').value = parsed.jumlah;
+        if (parsed.nota) document.getElementById('rNota').value = parsed.nota;
+        errEl.style.display = 'none';
+        showToast('Resit berjaya dibaca!');
+      } catch (err) {
+        errEl.textContent = 'Ralat AI: ' + err.message;
+        errEl.style.display = 'block';
+      }
+    }
+
+    async function autoGetChatId() {
+      saveSettings();
+      const token = document.getElementById('tgToken').value.trim();
+      if (!token) return showToast('Masukkan Bot Token');
+      showToast('Menyemak mesej bot...');
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates`);
+        const data = await res.json();
+        const last = (data.result || []).slice().reverse().find(u => u.message?.chat?.id);
+        if (last) {
+          document.getElementById('tgChatId').value = last.message.chat.id;
+          saveSettings();
+          showToast('Chat ID dijumpai: ' + last.message.chat.id);
+        } else {
+          showToast('Hantar /start ke bot di Telegram dahulu, kemudian tekan Auto Kesan.');
+        }
+      } catch (e) {
+        showToast('Gagal menghubungi Telegram API');
+      }
+    }
+
+    async function hantarTelegramReminder() {
+      saveSettings();
+      const token = document.getElementById('tgToken').value.trim();
+      const chatId = document.getElementById('tgChatId').value.trim();
+      if (!token || !chatId) return showToast('Tetapkan Chat ID di tab Komitmen dahulu');
+      const unpaid = state.komitmen.filter(k => k.status !== 'Dah Bayar');
+      const total = unpaid.reduce((s, k) => s + Number(k.bulanan || 0), 0);
+      const msg = unpaid.length
+        ? `Peringatan Komitmen Belum Bayar (${unpaid.length} item — RM ${total.toFixed(2)}):\n` +
+          unpaid.map((k, i) => `${i + 1}. ${k.item} — RM ${Number(k.bulanan).toFixed(2)} (Akhir: ${k.tarikhAkhir || '-'})`).join('\n')
+        : 'Semua komitmen bulanan anda telah dibayar!';
+      try {
+        await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, text: msg })
+        });
+        showToast('Peringatan dihantar ke Telegram!');
+      } catch (e) {
+        showToast('Gagal menghantar ke Telegram');
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
