@@ -214,4 +214,518 @@
       font-size: 0.95rem;
     }
 
-    .add-
+    .add-pill-btn {
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      background: var(--lime);
+      color: #111603;
+      font-weight: 700;
+    }
+
+    .accounts-summary-line {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* STACKED SWIPEABLE CARDS */
+    .deck-wrap {
+      position: relative;
+      height: 196px;
+      margin-bottom: 10px;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .scard {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 174px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 13px;
+      background: #0f172a;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, filter 0.25s ease;
+      will-change: transform;
+    }
+
+    .scard.dragging {
+      transition: none;
+    }
+
+    .scard.frozen {
+      filter: grayscale(55%);
+    }
+
+    .scard-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .scard-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .scard-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.5px;
+      box-shadow:
+        0 8px 16px rgba(0, 0, 0, 0.5),
+        inset 0 2px 3px rgba(255, 255, 255, 0.55);
+      border: 2px solid rgba(255, 255, 255, 0.34);
+    }
+
+    .emblem-maybank {
+      background: radial-gradient(circle at 30% 25%, #fef08a, #eab308 65%, #a16207);
+      color: #1c1917;
+    }
+
+    .emblem-mae {
+      background: radial-gradient(circle at 30% 25%, #fda4af, #e11d48 65%, #881337);
+      color: #fff;
+    }
+
+    .emblem-other {
+      background: radial-gradient(circle at 30% 25%, #7dd3fc, #0284c7 65%, #075985);
+      color: #fff;
+    }
+
+    .scard-quick-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .scard-quick-btns button {
+      background: rgba(11, 15, 23, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      padding: 4px 9px;
+      font-size: 0.7rem;
+      border-radius: 999px;
+    }
+
+    .scard-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .scard-pill {
+      background: rgba(11, 15, 23, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .scard-bal-pill {
+      background: rgba(11, 15, 23, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .deck-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .deck-nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      padding: 0;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deck-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .deck-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #334155;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .deck-dot.active {
+      width: 22px;
+      background: var(--lime);
+    }
+
+    .deck-hint {
+      font-size: 0.73rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .list-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .item-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .item-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .pill-paid {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-unpaid {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      margin-top: 10px;
+      display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(11, 15, 23, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px 10px 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 4px;
+      font-size: 0.72rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.active {
+      color: var(--lime);
+      background: rgba(226, 241, 56, 0.1);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid var(--lime);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      padding: 14px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>PoketKu</h1>
+      <div class="sub" id="bulanAktifLabel">Bulan Semasa</div>
+    </div>
+    <span class="badge">v2.1 Stable Deck</span>
+  </header>
+
+  <main>
+    <!-- TAB 1: UTAMA -->
+    <section id="tab-utama" class="tab-panel active">
+      <div class="card">
+        <div class="accounts-header">
+          <h2 class="accounts-title">Accounts</h2>
+          <div class="accounts-toolbar">
+            <button class="icon-circle-btn" title="Sorok / Tunjuk Baki" onclick="toggleHideBalance()" id="btnTogglePrivacy">👁️</button>
+            <button class="icon-circle-btn" title="Pindah Dana" onclick="scrollKePindah()">⇅</button>
+            <button class="add-pill-btn" onclick="bukaTambahVbModal()">+ Add</button>
+          </div>
+        </div>
+        <div class="accounts-summary-line" id="accountsSummaryText">
+          RM 0.00 available • RM 0.00 net worth
+        </div>
+
+        <div id="senaraiVirtualBank"></div>
+
+        <div id="boxPindahDana" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+          <h3>Pindah Dana Antara Akaun</h3>
+          <label for="trDari">Dari Akaun</label>
+          <select id="trDari"></select>
+
+          <label for="trKe">Ke Akaun</label>
+          <select id="trKe"></select>
+
+          <label for="trJumlah">Jumlah Pindahan (RM)</label>
+          <input type="number" id="trJumlah" step="0.01" min="0" placeholder="0.00" />
+
+          <div class="btn-row">
+            <button class="btn-lime" onclick="pindahVirtualBank()">Pindah Dana</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="stat-label">Duit Masuk Bulan Ini</div>
+          <div class="stat-val pos" id="statMasuk">RM 0.00</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Belanja Resit Bulan Ini</div>
+          <div class="stat-val neg" id="statResit">RM 0.00</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Komitmen Belum Bayar</div>
+          <div class="stat-val warn-txt" id="statKomitmenBaki">RM 0.00</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Baki Bersih Selepas Komitmen</div>
+          <div class="stat-val" id="statBakiSelepasKomitmen">RM 0.00</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Carta Bulanan Expense</h2>
+        <div class="item-sub" style="margin-bottom: 8px;">
+          Jumlah perbelanjaan resit & komitmen yang sudah dibayar mengikut bulan.
+        </div>
+        <canvas id="chartExpenseBulanan" height="190"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Tambah Duit Masuk</h2>
+        <label for="dmTarikh">Tarikh</label>
+        <input type="date" id="dmTarikh" />
+
+        <label for="dmVBank">Masuk Ke Akaun</label>
+        <select id="dmVBank"></select>
+
+        <label for="dmSumber">Sumber</label>
+        <input type="text" id="dmSumber" placeholder="Contoh: Gaji, Bonus, Side Income" />
+
+        <label for="dmJumlah">Jumlah (RM)</label>
+        <input type="number" id="dmJumlah" step="0.01" min="0" placeholder="0.00" />
+
+        <label for="dmNota">Nota (Pilihan)</label>
+        <input type="text" id="dmNota" placeholder="Catatan tambahan" />
+
+        <div class="btn-row">
+          <button class="btn-green" onclick="tambahDuitMasuk()">Simpan Duit Masuk</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Sambungan Google Sheets</h2>
+        <label for="sheetUrl">Google Apps Script Web App URL (<code>.../exec</code>)</label>
+        <input type="url" id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveSettings()" />
+        <div class="btn-row">
+          <button onclick="saveSettings()">Simpan URL</button>
+          <button class="btn-ghost" onclick="syncKomitmenKeSheets()">Sync Komitmen Ke Sheets</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Senarai Duit Masuk Terkini</h2>
+        <div id="senaraiDuitMasuk"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RESIT AI -->
+    <section id="tab-resit" class="tab-panel">
+      <div class="card">
+        <h2>Imbas Resit dengan Gemini AI</h2>
+        <label for="geminiKey">Gemini API Key (<code>AIza...</code>)</label>
+        <input type="password" id="geminiKey" placeholder="AIza..." onchange="saveSettings()" />
+
+        <label for="resitFile">Pilih / Ambil Gambar Resit</label>
+        <input type="file" id="resitFile" accept="image/*" capture="environment" onchange="previewResit(event)" />
+        <img id="resitPreview" class="preview-img" alt="Pratonton resit" />
+
+        <div class="btn-row">
+          <button id="btnScanAi" class="btn-amber" onclick="imbasResitGemini()">Imbas Resit AI</button>
+          <button class="btn-ghost" onclick="saveSettings()">Simpan API Key</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Butiran & Simpan Rekod Resit</h2>
+        <label for="rsTarikh">Tarikh</label>
+        <input type="date" id="rsTarikh" />
+
+        <label for="rsVBank">Tolak Dari Akaun</label>
+        <select id="rsVBank"></select>
+
+        <label for="rsKedai">Kedai / Merchant</label>
+        <input type="text" id="rsKedai" placeholder="Contoh: ZUS Coffee, KFC, Lotus's" />
+
+        <label for="rsKategori">Kategori</label>
+        <select id="rsKategori">
+          <option value="Makanan & Minuman">Makanan & Minuman</option>
+          <option value="Barangan Runcit">Barangan Runcit</option>
+          <option value="Pengangkutan & Petrol">Pengangkutan & Petrol</option>
+          <option value="Utiliti & Bil">Utiliti & Bil</option>
+          <option value="Kesihatan">Kesihatan</option>
+          <option value="Keluarga & Anak">Keluarga & Anak</option>
+          <option value="Lain-lain">Lain-lain</option>
+        </select>
+
+        <label for="rsJumlah">Jumlah (RM)</label>
+        <input type="number" id="rsJumlah" step="0.01" min="0" placeholder="0.00" />
+
+        <label for="rsNota">Nota / Item Ringkas</label>
+        <textarea id="rsNota" placeholder="Ringkasan item resit"></textarea>
+
+        <div class="btn-row">
+          <button class="btn-green" onclick="simpanResit()">Simpan Resit</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rekod Resit Bulan Ini</h2>
+        <div id="
