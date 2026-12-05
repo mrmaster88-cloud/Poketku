@@ -7,16 +7,17 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
+      --bg: #0b0f17;
+      --card: #151c28;
+      --card-2: #0d131d;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #10b981;
+      --lime: #e2f138;
       --accent-2: #3b82f6;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --border: #334155;
+      --border: #263144;
     }
 
     * {
@@ -37,7 +38,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(11, 15, 23, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 14px 16px;
@@ -59,9 +60,9 @@
     }
 
     .badge {
-      background: rgba(16, 185, 129, 0.16);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(226, 241, 56, 0.14);
+      color: var(--lime);
+      border: 1px solid rgba(226, 241, 56, 0.35);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.72rem;
@@ -92,7 +93,7 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
     }
@@ -162,11 +163,12 @@
     }
 
     .btn-green { background: var(--accent); color: #06281e; }
+    .btn-lime { background: var(--lime); color: #111603; font-weight: 700; }
     .btn-amber { background: var(--warn); color: #1f1300; }
     .btn-red { background: var(--danger); }
     .btn-ghost {
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(248, 250, 252, 0.22);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(248, 250, 252, 0.2);
       color: var(--text);
     }
 
@@ -177,79 +179,176 @@
       margin-top: 12px;
     }
 
-    .vcard-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-
-    .vcard {
-      border-radius: 16px;
-      padding: 14px;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 65%, #064e3b 100%);
-      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.35);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 136px;
-      position: relative;
-    }
-
-    .vcard.mae-style {
-      background: linear-gradient(135deg, #7f1d1d 0%, #1e293b 60%, #78350f 100%);
-    }
-
-    .vcard.frozen {
-      opacity: 0.62;
-      filter: grayscale(45%);
-    }
-
-    .vcard-top {
+    /* ACCOUNTS HERO BAR (GAYA RUJUKAN) */
+    .accounts-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.75rem;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      color: rgba(248, 250, 252, 0.85);
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .accounts-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+
+    .accounts-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .add-pill-btn {
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      background: var(--lime);
+      color: #111603;
       font-weight: 700;
     }
 
-    .vcard-chip {
-      width: 28px;
-      height: 20px;
-      border-radius: 5px;
-      background: linear-gradient(135deg, #fde68a, #d97706);
-      display: inline-block;
+    .accounts-summary-line {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
     }
 
-    .vcard-balance {
-      font-size: 1.24rem;
-      font-weight: 800;
-      margin: 10px 0 4px 0;
-    }
-
-    .vcard-number {
-      font-size: 0.76rem;
-      letter-spacing: 1.5px;
-      color: rgba(248, 250, 252, 0.78);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    .vcard-actions {
+    /* ILLUSTRATED VIRTUAL CARDS */
+    .vcard-stack {
       display: flex;
-      gap: 6px;
-      margin-top: 12px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 10px;
     }
 
-    .vcard-actions button {
-      padding: 5px 9px;
-      font-size: 0.72rem;
-      border-radius: 8px;
+    .icard {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 162px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      background: #0f172a;
+    }
+
+    .icard.frozen {
+      opacity: 0.62;
+      filter: grayscale(50%);
+    }
+
+    .icard-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .icard-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .icard-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .emblem-maybank {
+      background: radial-gradient(circle at 30% 30%, #fde047, #ca8a04);
+      color: #1c1917;
+    }
+
+    .emblem-mae {
+      background: radial-gradient(circle at 30% 30%, #fb7185, #be123c);
+      color: #fff;
+    }
+
+    .emblem-other {
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #0369a1);
+      color: #fff;
+    }
+
+    .icard-quick-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .icard-quick-btns button {
+      background: rgba(11, 15, 23, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      padding: 4px 9px;
+      font-size: 0.7rem;
+      border-radius: 999px;
+    }
+
+    .icard-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .icard-pill {
+      background: rgba(11, 15, 23, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .icard-bal-pill {
+      background: rgba(11, 15, 23, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
     }
 
     .list-item {
@@ -317,7 +416,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.8);
       z-index: 60;
       display: none;
       align-items: center;
@@ -344,7 +443,7 @@
       left: 0;
       right: 0;
       z-index: 30;
-      background: rgba(15, 23, 42, 0.96);
+      background: rgba(11, 15, 23, 0.96);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
@@ -365,8 +464,8 @@
     }
 
     .nav-btn.active {
-      color: #34d399;
-      background: rgba(16, 185, 129, 0.1);
+      color: var(--lime);
+      background: rgba(226, 241, 56, 0.1);
     }
 
     .toast {
@@ -376,7 +475,7 @@
       transform: translateX(-50%) translateY(20px);
       background: #020617;
       color: #f8fafc;
-      border: 1px solid var(--accent);
+      border: 1px solid var(--lime);
       padding: 9px 14px;
       border-radius: 999px;
       font-size: 0.8rem;
@@ -410,17 +509,45 @@
       <h1>PoketKu</h1>
       <div class="sub" id="bulanAktifLabel">Bulan Semasa</div>
     </div>
-    <span class="badge">v1.6 Virtual Card</span>
+    <span class="badge">v1.7 Accounts & Cards</span>
   </header>
 
   <main>
     <!-- TAB 1: UTAMA -->
     <section id="tab-utama" class="tab-panel active">
-      <div class="grid-2">
-        <div class="card">
-          <div class="stat-label">Jumlah Virtual Bank</div>
-          <div class="stat-val pos" id="statTotalVBank">RM 0.00</div>
+      <div class="card">
+        <div class="accounts-header">
+          <h2 class="accounts-title">Accounts</h2>
+          <div class="accounts-toolbar">
+            <button class="icon-circle-btn" title="Sorok / Tunjuk Baki" onclick="toggleHideBalance()" id="btnTogglePrivacy">👁️</button>
+            <button class="icon-circle-btn" title="Pindah Dana" onclick="scrollKePindah()">⇅</button>
+            <button class="add-pill-btn" onclick="bukaTambahVbModal()">+ Add</button>
+          </div>
         </div>
+        <div class="accounts-summary-line" id="accountsSummaryText">
+          RM 0.00 available • RM 0.00 net worth
+        </div>
+
+        <div id="senaraiVirtualBank"></div>
+
+        <div id="boxPindahDana" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+          <h3>Pindah Dana Antara Akaun</h3>
+          <label for="trDari">Dari Akaun</label>
+          <select id="trDari"></select>
+
+          <label for="trKe">Ke Akaun</label>
+          <select id="trKe"></select>
+
+          <label for="trJumlah">Jumlah Pindahan (RM)</label>
+          <input type="number" id="trJumlah" step="0.01" min="0" placeholder="0.00" />
+
+          <div class="btn-row">
+            <button class="btn-lime" onclick="pindahVirtualBank()">Pindah Dana</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
         <div class="card">
           <div class="stat-label">Duit Masuk Bulan Ini</div>
           <div class="stat-val pos" id="statMasuk">RM 0.00</div>
@@ -433,39 +560,9 @@
           <div class="stat-label">Komitmen Belum Bayar</div>
           <div class="stat-val warn-txt" id="statKomitmenBaki">RM 0.00</div>
         </div>
-      </div>
-
-      <div class="card">
-        <h2>Virtual Card & Akaun Maya</h2>
-        <div id="senaraiVirtualBank"></div>
-
-        <hr style="border: none; border-top: 1px solid var(--border); margin: 12px 0;" />
-
-        <h3>Pindah Dana Antara Virtual Card</h3>
-        <label for="trDari">Dari Akaun</label>
-        <select id="trDari"></select>
-
-        <label for="trKe">Ke Akaun</label>
-        <select id="trKe"></select>
-
-        <label for="trJumlah">Jumlah Pindahan (RM)</label>
-        <input type="number" id="trJumlah" step="0.01" min="0" placeholder="0.00" />
-
-        <div class="btn-row">
-          <button onclick="pindahVirtualBank()">Pindah Dana</button>
-        </div>
-
-        <hr style="border: none; border-top: 1px solid var(--border); margin: 12px 0;" />
-
-        <h3>Tambah Virtual Card Baharu</h3>
-        <label for="vbNama">Nama Akaun / Kad Maya</label>
-        <input type="text" id="vbNama" placeholder="Contoh: Tabung Kecemasan" />
-
-        <label for="vbBaki">Baki Awal (RM)</label>
-        <input type="number" id="vbBaki" step="0.01" min="0" placeholder="0.00" />
-
-        <div class="btn-row">
-          <button class="btn-green" onclick="tambahVirtualBank()">+ Tambah Kad</button>
+        <div class="card">
+          <div class="stat-label">Baki Bersih Selepas Komitmen</div>
+          <div class="stat-val" id="statBakiSelepasKomitmen">RM 0.00</div>
         </div>
       </div>
 
@@ -482,7 +579,7 @@
         <label for="dmTarikh">Tarikh</label>
         <input type="date" id="dmTarikh" />
 
-        <label for="dmVBank">Masuk Ke Virtual Card</label>
+        <label for="dmVBank">Masuk Ke Akaun</label>
         <select id="dmVBank"></select>
 
         <label for="dmSumber">Sumber</label>
@@ -537,7 +634,7 @@
         <label for="rsTarikh">Tarikh</label>
         <input type="date" id="rsTarikh" />
 
-        <label for="rsVBank">Tolak Dari Virtual Card</label>
+        <label for="rsVBank">Tolak Dari Akaun</label>
         <select id="rsVBank"></select>
 
         <label for="rsKedai">Kedai / Merchant</label>
@@ -585,7 +682,7 @@
             <div class="stat-val pos" id="komitmenPaidCount">0 / 16</div>
           </div>
         </div>
-        <label for="kmBayarVBank">Bayar Komitmen Dari Virtual Card</label>
+        <label for="kmBayarVBank">Bayar Komitmen Dari Akaun</label>
         <select id="kmBayarVBank"></select>
         <div class="btn-row">
           <button class="btn-green" onclick="hantarTelegramReminder()">Hantar Telegram</button>
@@ -651,6 +748,42 @@
     </section>
   </main>
 
+  <!-- MODAL TAMBAH AKAUN / VIRTUAL CARD -->
+  <div id="addVbModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin: 0 0 8px 0;">Tambah Akaun Baharu</h3>
+      <label for="vbNama">Nama Akaun / Kad Maya</label>
+      <input type="text" id="vbNama" placeholder="Contoh: Tabung Kecemasan, Simpanan Anak" />
+
+      <label for="vbBaki">Baki Awal (RM)</label>
+      <input type="number" id="vbBaki" step="0.01" min="0" placeholder="0.00" />
+
+      <div class="btn-row">
+        <button class="btn-lime" onclick="tambahVirtualBank()">Simpan Akaun</button>
+        <button class="btn-ghost" onclick="tutupTambahVbModal()">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LARAS AKAUN / VIRTUAL CARD -->
+  <div id="editVbModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin: 0 0 8px 0;">Laras Baki Akaun</h3>
+      <input type="hidden" id="editVbId" />
+
+      <label for="editVbNama">Nama Akaun</label>
+      <input type="text" id="editVbNama" />
+
+      <label for="editVbBaki">Baki Semasa (RM)</label>
+      <input type="number" id="editVbBaki" step="0.01" />
+
+      <div class="btn-row">
+        <button class="btn-lime" onclick="simpanEditVirtualBank()">Simpan Perubahan</button>
+        <button class="btn-ghost" onclick="tutupEditVbModal()">Batal</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL UBAH KOMITMEN -->
   <div id="editModal" class="modal-backdrop">
     <div class="modal-box">
@@ -673,29 +806,10 @@
     </div>
   </div>
 
-  <!-- MODAL UBAH BAKI VIRTUAL BANK -->
-  <div id="editVbModal" class="modal-backdrop">
-    <div class="modal-box">
-      <h3 style="margin: 0 0 8px 0;">Laras Virtual Card</h3>
-      <input type="hidden" id="editVbId" />
-
-      <label for="editVbNama">Nama Akaun / Kad Maya</label>
-      <input type="text" id="editVbNama" />
-
-      <label for="editVbBaki">Baki Semasa (RM)</label>
-      <input type="number" id="editVbBaki" step="0.01" />
-
-      <div class="btn-row">
-        <button class="btn-green" onclick="simpanEditVirtualBank()">Simpan Kad</button>
-        <button class="btn-ghost" onclick="tutupEditVbModal()">Batal</button>
-      </div>
-    </div>
-  </div>
-
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="tab-utama" onclick="switchTab('tab-utama', this)">
-      <span>🏠</span>
-      <span>Utama</span>
+      <span>💳</span>
+      <span>Accounts</span>
     </button>
     <button class="nav-btn" data-tab="tab-resit" onclick="switchTab('tab-resit', this)">
       <span>🧾</span>
@@ -745,6 +859,7 @@
       resit: [],
       komitmen: JSON.parse(JSON.stringify(DEFAULT_KOMITMEN))
     };
+    let hideBalance = false;
     let resitBase64 = '';
     let resitMimeType = 'image/jpeg';
     let chartExpenseInstance = null;
@@ -765,7 +880,8 @@
       showToast._timer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
-    function formatRM(num) {
+    function formatRM(num, mask = false) {
+      if (mask && hideBalance) return 'RM ••••';
       return 'RM ' + Number(num || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     }
 
@@ -795,10 +911,23 @@
           state.komitmen = JSON.parse(JSON.stringify(DEFAULT_KOMITMEN));
         }
       }
+      hideBalance = safeStorageGet('pk_hide_bal') === '1';
     }
 
     function saveState() {
       safeStorageSet(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toggleHideBalance() {
+      hideBalance = !hideBalance;
+      safeStorageSet('pk_hide_bal', hideBalance ? '1' : '0');
+      renderAll();
+      showToast(hideBalance ? 'Baki disembunyikan' : 'Baki dipaparkan');
+    }
+
+    function scrollKePindah() {
+      const box = document.getElementById('boxPindahDana');
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function loadSettings() {
@@ -841,17 +970,26 @@
       vb.baki = Number((Number(vb.baki || 0) + Number(delta || 0)).toFixed(2));
     }
 
+    function bukaTambahVbModal() {
+      document.getElementById('vbNama').value = '';
+      document.getElementById('vbBaki').value = '';
+      document.getElementById('addVbModal').classList.add('open');
+    }
+
+    function tutupTambahVbModal() {
+      document.getElementById('addVbModal').classList.remove('open');
+    }
+
     function tambahVirtualBank() {
       const nama = document.getElementById('vbNama').value.trim();
       const baki = parseFloat(document.getElementById('vbBaki').value || 0);
-      if (!nama) return showToast('Masukkan nama Virtual Card');
+      if (!nama) return showToast('Masukkan nama akaun');
       const nextId = state.virtualBank.reduce((m, v) => Math.max(m, Number(v.id || 0)), 0) + 1;
       state.virtualBank.push({ id: nextId, nama, baki: isNaN(baki) ? 0 : baki, frozen: false });
       saveState();
       renderAll();
-      document.getElementById('vbNama').value = '';
-      document.getElementById('vbBaki').value = '';
-      showToast(`Virtual Card "${nama}" ditambah`);
+      tutupTambahVbModal();
+      showToast(`Akaun "${nama}" ditambah`);
     }
 
     function bukaEditVbModal(id) {
@@ -871,7 +1009,7 @@
       const id = Number(document.getElementById('editVbId').value);
       const nama = document.getElementById('editVbNama').value.trim();
       const baki = parseFloat(document.getElementById('editVbBaki').value);
-      if (!nama) return showToast('Nama kad tidak boleh kosong');
+      if (!nama) return showToast('Nama akaun tidak boleh kosong');
       if (isNaN(baki)) return showToast('Baki tidak sah');
       const vb = state.virtualBank.find(v => v.id === id);
       if (!vb) return;
@@ -880,7 +1018,7 @@
       saveState();
       renderAll();
       tutupEditVbModal();
-      showToast('Virtual Card dikemas kini');
+      showToast('Akaun dikemas kini');
     }
 
     function toggleBekuVirtualBank(id) {
@@ -896,7 +1034,7 @@
       const trDari = document.getElementById('trDari');
       if (trDari) {
         trDari.value = String(id);
-        trDari.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollKePindah();
         showToast('Akaun asal dipilih untuk pindah dana');
       }
     }
@@ -920,6 +1058,75 @@
       renderAll();
       document.getElementById('trJumlah').value = '';
       showToast(`Dipindah ${formatRM(jumlah)} ke ${keAcc.nama}`);
+    }
+
+    function getIllustratedCardSvg(nama) {
+      const lower = String(nama || '').toLowerCase();
+      if (lower.includes('mae')) {
+        // Gaya senja merah-emas moden untuk MAE
+        return `
+          <svg class="icard-bg" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="maeGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3b0764"/>
+                <stop offset="50%" stop-color="#991b1b"/>
+                <stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#maeGrad)"/>
+            <circle cx="310" cy="42" r="34" fill="#fde047" opacity="0.22"/>
+            <polygon points="0,180 0,125 90,105 180,130 280,95 400,120 400,180" fill="#1e1b4b" opacity="0.72"/>
+            <rect x="235" y="45" width="12" height="90" fill="#0f172a" opacity="0.8"/>
+            <rect x="255" y="45" width="12" height="90" fill="#0f172a" opacity="0.8"/>
+            <line x1="247" y1="82" x2="255" y2="82" stroke="#fde047" stroke-width="3"/>
+            <path d="M 0 150 Q 190 120 400 148" stroke="#f59e0b" stroke-width="3" fill="none" opacity="0.75"/>
+          </svg>`;
+      }
+      if (lower.includes('maybank')) {
+        // Gaya malam bandar & menara berkembar emas-gelap untuk Maybank
+        return `
+          <svg class="icard-bg" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="mbbGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#090d16"/>
+                <stop offset="55%" stop-color="#172554"/>
+                <stop offset="100%" stop-color="#422006"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#mbbGrad)"/>
+            <circle cx="340" cy="34" r="2.2" fill="#fef08a"/>
+            <circle cx="290" cy="24" r="1.8" fill="#fef08a"/>
+            <circle cx="195" cy="30" r="2" fill="#fef08a"/>
+            <!-- Menara Berkembar & Menara KL gaya vektor -->
+            <rect x="242" y="36" width="15" height="106" rx="3" fill="#1e293b" stroke="#facc15" stroke-width="1"/>
+            <rect x="268" y="36" width="15" height="106" rx="3" fill="#1e293b" stroke="#facc15" stroke-width="1"/>
+            <polygon points="249.5,18 244,36 255,36" fill="#facc15"/>
+            <polygon points="275.5,18 270,36 281,36" fill="#facc15"/>
+            <line x1="257" y1="84" x2="268" y2="84" stroke="#facc15" stroke-width="3"/>
+            <rect x="312" y="48" width="6" height="94" fill="#334155"/>
+            <circle cx="315" cy="46" r="9" fill="#facc15" opacity="0.85"/>
+            <!-- Jalan & jambatan bercahaya -->
+            <path d="M 0 135 C 120 110, 210 165, 400 122" stroke="#facc15" stroke-width="4" fill="none" opacity="0.65"/>
+            <path d="M 0 155 C 140 135, 250 175, 400 145" stroke="#38bdf8" stroke-width="2.5" fill="none" opacity="0.45"/>
+          </svg>`;
+      }
+      // Gaya siang cerah / monorel untuk kad tambahan
+      return `
+        <svg class="icard-bg" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="180" fill="url(#skyGrad)"/>
+          <circle cx="320" cy="40" r="24" fill="#fef08a" opacity="0.4"/>
+          <rect x="210" y="55" width="24" height="90" fill="#1e293b" opacity="0.75"/>
+          <rect x="242" y="42" width="28" height="103" fill="#0f172a" opacity="0.82"/>
+          <rect x="278" y="65" width="22" height="80" fill="#1e293b" opacity="0.75"/>
+          <path d="M 0 128 L 400 112" stroke="#e2e8f0" stroke-width="5" opacity="0.75"/>
+          <rect x="130" y="108" width="76" height="14" rx="5" fill="#38bdf8"/>
+        </svg>`;
     }
 
     async function hantarKeSheets(payload) {
@@ -1341,7 +1548,7 @@
     }
 
     function resetSemuaData() {
-      if (!confirm('Padam semua rekod duit masuk, resit, virtual bank, dan reset komitmen?')) return;
+      if (!confirm('Padam semua rekod duit masuk, resit, akaun, dan reset komitmen?')) return;
       state = {
         virtualBank: JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK)),
         duitMasuk: [],
@@ -1354,7 +1561,7 @@
     }
 
     function renderVirtualBankSelects() {
-      const opts = state.virtualBank.map(v => `<option value="${v.id}">${escapeHtml(v.nama)} (${formatRM(v.baki)})</option>`).join('');
+      const opts = state.virtualBank.map(v => `<option value="${v.id}">${escapeHtml(v.nama)} (${formatRM(v.baki, true)})</option>`).join('');
       ['dmVBank', 'rsVBank', 'kmBayarVBank', 'trDari', 'trKe'].forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1412,8 +1619,8 @@
           datasets: [{
             label: `Expense ${year} (RM)`,
             data: expenseBulanan.map(v => Number(v.toFixed(2))),
-            backgroundColor: 'rgba(239, 68, 68, 0.55)',
-            borderColor: '#f87171',
+            backgroundColor: 'rgba(226, 241, 56, 0.55)',
+            borderColor: '#e2f138',
             borderWidth: 1.5,
             borderRadius: 6
           }]
@@ -1448,46 +1655,63 @@
         year: 'numeric'
       });
 
-      const totalVBank = state.virtualBank.reduce((s, v) => s + Number(v.baki || 0), 0);
+      const totalNetWorth = state.virtualBank.reduce((s, v) => s + Number(v.baki || 0), 0);
+      const totalAvailable = state.virtualBank
+        .filter(v => !v.frozen)
+        .reduce((s, v) => s + Number(v.baki || 0), 0);
+
       const totalMasuk = state.duitMasuk.reduce((s, x) => s + Number(x.jumlah || 0), 0);
       const totalResit = state.resit.reduce((s, x) => s + Number(x.jumlah || 0), 0);
       const unpaidItems = state.komitmen.filter(k => k.status !== 'Dah Bayar');
       const totalKomitmenBaki = unpaidItems.reduce((s, k) => s + Number(k.bulanan || 0), 0);
       const totalKomitmenSemua = state.komitmen.reduce((s, k) => s + Number(k.bulanan || 0), 0);
+      const bakiSelepasKomitmen = totalAvailable - totalKomitmenBaki;
 
-      document.getElementById('statTotalVBank').textContent = formatRM(totalVBank);
-      document.getElementById('statMasuk').textContent = formatRM(totalMasuk);
-      document.getElementById('statResit').textContent = formatRM(totalResit);
-      document.getElementById('statKomitmenBaki').textContent = formatRM(totalKomitmenBaki);
+      document.getElementById('accountsSummaryText').textContent =
+        `${formatRM(totalAvailable, true)} available • ${formatRM(totalNetWorth, true)} net worth`;
+      document.getElementById('btnTogglePrivacy').textContent = hideBalance ? '🙈' : '👁️';
 
-      document.getElementById('komitmenTotalAll').textContent = formatRM(totalKomitmenSemua);
+      document.getElementById('statMasuk').textContent = formatRM(totalMasuk, true);
+      document.getElementById('statResit').textContent = formatRM(totalResit, true);
+      document.getElementById('statKomitmenBaki').textContent = formatRM(totalKomitmenBaki, true);
+
+      const elBakiKom = document.getElementById('statBakiSelepasKomitmen');
+      elBakiKom.textContent = formatRM(bakiSelepasKomitmen, true);
+      elBakiKom.className = 'stat-val ' + (bakiSelepasKomitmen >= 0 ? 'pos' : 'neg');
+
+      document.getElementById('komitmenTotalAll').textContent = formatRM(totalKomitmenSemua, true);
       document.getElementById('komitmenPaidCount').textContent =
         `${state.komitmen.length - unpaidItems.length} / ${state.komitmen.length}`;
 
       const vbContainer = document.getElementById('senaraiVirtualBank');
       vbContainer.innerHTML = state.virtualBank.length
-        ? `<div class="vcard-grid">` + state.virtualBank.map(v => {
-            const isMae = String(v.nama || '').toLowerCase().includes('mae');
-            const last4 = String(1000 + (Number(v.id || 1) * 137) % 9000);
+        ? `<div class="vcard-stack">` + state.virtualBank.map(v => {
+            const lower = String(v.nama || '').toLowerCase();
+            const emblemClass = lower.includes('mae')
+              ? 'emblem-mae'
+              : (lower.includes('maybank') ? 'emblem-maybank' : 'emblem-other');
+            const emblemCode = lower.includes('mae')
+              ? 'MAE'
+              : (lower.includes('maybank') ? 'MBB' : escapeHtml((v.nama || 'ACC').slice(0, 3).toUpperCase()));
             return `
-              <div class="vcard ${isMae ? 'mae-style' : ''} ${v.frozen ? 'frozen' : ''}">
-                <div>
-                  <div class="vcard-top">
-                    <span>${escapeHtml(v.nama)}</span>
-                    <span class="vcard-chip"></span>
+              <div class="icard ${v.frozen ? 'frozen' : ''}">
+                ${getIllustratedCardSvg(v.nama)}
+                <div class="icard-top">
+                  <div class="icard-emblem ${emblemClass}">${emblemCode}</div>
+                  <div class="icard-quick-btns">
+                    <button onclick="bukaEditVbModal(${v.id})">Laras</button>
+                    <button onclick="pilihDariVirtualBank(${v.id})">Pindah</button>
+                    <button onclick="toggleBekuVirtualBank(${v.id})">${v.frozen ? 'Buka' : 'Kunci'}</button>
                   </div>
-                  <div class="vcard-balance">${formatRM(v.baki)}</div>
-                  <div class="vcard-number">•••• •••• •••• ${last4}${v.frozen ? ' • DIKUNCI' : ''}</div>
                 </div>
-                <div class="vcard-actions">
-                  <button class="btn-ghost" onclick="bukaEditVbModal(${v.id})">Laras</button>
-                  <button class="btn-ghost" onclick="pilihDariVirtualBank(${v.id})">Pindah</button>
-                  <button class="btn-ghost" onclick="toggleBekuVirtualBank(${v.id})">${v.frozen ? 'Buka' : 'Kunci'}</button>
+                <div class="icard-bottom">
+                  <span class="icard-pill">${escapeHtml(v.nama)}${v.frozen ? ' 🔒' : ''}</span>
+                  <span class="icard-bal-pill">${formatRM(v.baki, true)}</span>
                 </div>
               </div>
             `;
           }).join('') + `</div>`
-        : '<div class="empty-msg">Tiada Virtual Card.</div>';
+        : '<div class="empty-msg">Tiada akaun. Tekan "+ Add" untuk tambah.</div>';
 
       renderVirtualBankSelects();
 
@@ -1496,7 +1720,7 @@
         ? state.duitMasuk.map(x => `
             <div class="list-item">
               <div>
-                <div class="item-title">${escapeHtml(x.sumber)} — <span class="pos">${formatRM(x.jumlah)}</span></div>
+                <div class="item-title">${escapeHtml(x.sumber)} — <span class="pos">${formatRM(x.jumlah, true)}</span></div>
                 <div class="item-sub">${escapeHtml(x.tarikh)}${x.vbNama ? ' • ' + escapeHtml(x.vbNama) : ''}${x.nota ? ' • ' + escapeHtml(x.nota) : ''}</div>
               </div>
               <button class="btn-red" style="padding: 6px 10px; font-size: 0.75rem;" onclick="padamDuitMasuk(${x.id})">Padam</button>
@@ -1509,7 +1733,7 @@
         ? state.resit.map(x => `
             <div class="list-item">
               <div>
-                <div class="item-title">${escapeHtml(x.kedai)} — <span class="neg">${formatRM(x.jumlah)}</span></div>
+                <div class="item-title">${escapeHtml(x.kedai)} — <span class="neg">${formatRM(x.jumlah, true)}</span></div>
                 <div class="item-sub">${escapeHtml(x.tarikh)} • ${escapeHtml(x.kategori)}${x.vbNama ? ' • ' + escapeHtml(x.vbNama) : ''}${x.nota ? ' • ' + escapeHtml(x.nota) : ''}</div>
               </div>
               <button class="btn-red" style="padding: 6px 10px; font-size: 0.75rem;" onclick="padamResit(${x.id})">Padam</button>
@@ -1524,7 +1748,7 @@
             return `
               <div class="list-item">
                 <div>
-                  <div class="item-title">${idx + 1}. ${escapeHtml(k.item)} — ${formatRM(k.bulanan)}</div>
+                  <div class="item-title">${idx + 1}. ${escapeHtml(k.item)} — ${formatRM(k.bulanan, true)}</div>
                   <div class="item-sub">Akhir: ${escapeHtml(k.tarikhAkhir || '-')}${isPaid && k.tarikhBayar ? ' • Dibayar: ' + escapeHtml(k.tarikhBayar) : ''}</div>
                 </div>
                 <div class="item-actions">
