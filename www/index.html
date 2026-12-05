@@ -179,7 +179,6 @@
       margin-top: 12px;
     }
 
-    /* ACCOUNTS HERO BAR (GAYA RUJUKAN) */
     .accounts-header {
       display: flex;
       justify-content: space-between;
@@ -230,26 +229,36 @@
       margin-bottom: 12px;
     }
 
-    /* ILLUSTRATED VIRTUAL CARDS */
+    /* ILLUSTRATED 3D VIRTUAL CARDS */
     .vcard-stack {
       display: flex;
       flex-direction: column;
       gap: 14px;
       margin-bottom: 10px;
+      perspective: 1000px;
     }
 
     .icard {
       position: relative;
       border-radius: 18px;
       overflow: hidden;
-      min-height: 162px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      min-height: 166px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 12px;
       background: #0f172a;
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      will-change: transform;
+      touch-action: pan-y;
+    }
+
+    .icard.tilting {
+      transition: transform 0.06s linear, box-shadow 0.12s ease;
+      box-shadow: 0 20px 36px rgba(0, 0, 0, 0.62);
     }
 
     .icard.frozen {
@@ -264,6 +273,27 @@
       height: 100%;
       z-index: 0;
       pointer-events: none;
+      transform: translateZ(4px);
+    }
+
+    .icard-glare {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background: radial-gradient(
+        circle at var(--gx, 50%) var(--gy, 50%),
+        rgba(255, 255, 255, 0.3) 0%,
+        rgba(255, 255, 255, 0.07) 36%,
+        transparent 70%
+      );
+      transform: translateZ(12px);
+    }
+
+    .icard.tilting .icard-glare {
+      opacity: 1;
     }
 
     .icard-top {
@@ -272,6 +302,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      transform: translateZ(24px);
     }
 
     .icard-emblem {
@@ -284,8 +315,8 @@
       font-weight: 900;
       font-size: 0.78rem;
       letter-spacing: 0.4px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.28);
     }
 
     .emblem-maybank {
@@ -309,9 +340,9 @@
     }
 
     .icard-quick-btns button {
-      background: rgba(11, 15, 23, 0.72);
+      background: rgba(11, 15, 23, 0.75);
       backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: #f8fafc;
       padding: 4px 9px;
       font-size: 0.7rem;
@@ -326,12 +357,13 @@
       align-items: flex-end;
       gap: 8px;
       margin-top: auto;
+      transform: translateZ(24px);
     }
 
     .icard-pill {
-      background: rgba(11, 15, 23, 0.78);
+      background: rgba(11, 15, 23, 0.8);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       padding: 5px 12px;
       border-radius: 10px;
       font-size: 0.82rem;
@@ -340,9 +372,9 @@
     }
 
     .icard-bal-pill {
-      background: rgba(11, 15, 23, 0.84);
+      background: rgba(11, 15, 23, 0.86);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 5px 12px;
       border-radius: 10px;
       font-size: 0.86rem;
@@ -509,7 +541,7 @@
       <h1>PoketKu</h1>
       <div class="sub" id="bulanAktifLabel">Bulan Semasa</div>
     </div>
-    <span class="badge">v1.7 Accounts & Cards</span>
+    <span class="badge">v1.8 3D Cards & Sheets</span>
   </header>
 
   <main>
@@ -960,6 +992,7 @@
       if (btnEl) btnEl.classList.add('active');
       if (tabId === 'tab-utama') {
         renderChartExpenseBulanan();
+        bind3DCards();
       }
     }
 
@@ -1039,7 +1072,7 @@
       }
     }
 
-    function pindahVirtualBank() {
+    async function pindahVirtualBank() {
       const dariId = Number(document.getElementById('trDari').value);
       const keId = Number(document.getElementById('trKe').value);
       const jumlah = parseFloat(document.getElementById('trJumlah').value);
@@ -1057,13 +1090,20 @@
       saveState();
       renderAll();
       document.getElementById('trJumlah').value = '';
+
+      await hantarKeSheets({
+        action: 'transfer_akaun',
+        tarikh: todayISO(),
+        dari: dariAcc.nama,
+        ke: keAcc.nama,
+        jumlah
+      });
       showToast(`Dipindah ${formatRM(jumlah)} ke ${keAcc.nama}`);
     }
 
     function getIllustratedCardSvg(nama) {
       const lower = String(nama || '').toLowerCase();
       if (lower.includes('mae')) {
-        // Gaya senja merah-emas moden untuk MAE
         return `
           <svg class="icard-bg" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <defs>
@@ -1083,7 +1123,6 @@
           </svg>`;
       }
       if (lower.includes('maybank')) {
-        // Gaya malam bandar & menara berkembar emas-gelap untuk Maybank
         return `
           <svg class="icard-bg" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <defs>
@@ -1097,7 +1136,6 @@
             <circle cx="340" cy="34" r="2.2" fill="#fef08a"/>
             <circle cx="290" cy="24" r="1.8" fill="#fef08a"/>
             <circle cx="195" cy="30" r="2" fill="#fef08a"/>
-            <!-- Menara Berkembar & Menara KL gaya vektor -->
             <rect x="242" y="36" width="15" height="106" rx="3" fill="#1e293b" stroke="#facc15" stroke-width="1"/>
             <rect x="268" y="36" width="15" height="106" rx="3" fill="#1e293b" stroke="#facc15" stroke-width="1"/>
             <polygon points="249.5,18 244,36 255,36" fill="#facc15"/>
@@ -1105,12 +1143,10 @@
             <line x1="257" y1="84" x2="268" y2="84" stroke="#facc15" stroke-width="3"/>
             <rect x="312" y="48" width="6" height="94" fill="#334155"/>
             <circle cx="315" cy="46" r="9" fill="#facc15" opacity="0.85"/>
-            <!-- Jalan & jambatan bercahaya -->
             <path d="M 0 135 C 120 110, 210 165, 400 122" stroke="#facc15" stroke-width="4" fill="none" opacity="0.65"/>
             <path d="M 0 155 C 140 135, 250 175, 400 145" stroke="#38bdf8" stroke-width="2.5" fill="none" opacity="0.45"/>
           </svg>`;
       }
-      // Gaya siang cerah / monorel untuk kad tambahan
       return `
         <svg class="icard-bg" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
           <defs>
@@ -1127,6 +1163,38 @@
           <path d="M 0 128 L 400 112" stroke="#e2e8f0" stroke-width="5" opacity="0.75"/>
           <rect x="130" y="108" width="76" height="14" rx="5" fill="#38bdf8"/>
         </svg>`;
+    }
+
+    function bind3DCards() {
+      document.querySelectorAll('.icard').forEach(card => {
+        const updateTilt = (clientX, clientY) => {
+          const rect = card.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+          const rotY = (x - 0.5) * 18;
+          const rotX = (0.5 - y) * 16;
+
+          card.classList.add('tilting');
+          card.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+          card.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+          card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+        };
+
+        const resetTilt = () => {
+          card.classList.remove('tilting');
+          card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        };
+
+        card.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'mouse' || e.pointerType === 'touch' || e.pointerType === 'pen') {
+            updateTilt(e.clientX, e.clientY);
+          }
+        });
+        card.addEventListener('pointerleave', resetTilt);
+        card.addEventListener('pointerup', resetTilt);
+        card.addEventListener('pointercancel', resetTilt);
+      });
     }
 
     async function hantarKeSheets(payload) {
@@ -1409,6 +1477,7 @@
       if (!itemObj) return;
 
       const selectedVbId = Number(document.getElementById('kmBayarVBank').value);
+      const vbObj = state.virtualBank.find(v => v.id === selectedVbId);
 
       if (itemObj.status === 'Dah Bayar') {
         if (itemObj.vbId) {
@@ -1432,6 +1501,8 @@
       await hantarKeSheets({
         action: 'update_komitmen',
         item: itemObj.item,
+        bulanan: itemObj.bulanan,
+        akaun: vbObj ? vbObj.nama : '',
         status: itemObj.status,
         paidDate: itemObj.tarikhBayar
       });
@@ -1696,6 +1767,7 @@
             return `
               <div class="icard ${v.frozen ? 'frozen' : ''}">
                 ${getIllustratedCardSvg(v.nama)}
+                <div class="icard-glare"></div>
                 <div class="icard-top">
                   <div class="icard-emblem ${emblemClass}">${emblemCode}</div>
                   <div class="icard-quick-btns">
@@ -1713,6 +1785,7 @@
           }).join('') + `</div>`
         : '<div class="empty-msg">Tiada akaun. Tekan "+ Add" untuk tambah.</div>';
 
+      bind3DCards();
       renderVirtualBankSelects();
 
       const dmContainer = document.getElementById('senaraiDuitMasuk');
