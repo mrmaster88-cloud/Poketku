@@ -165,8 +165,8 @@
     .btn-amber { background: var(--warn); color: #1f1300; }
     .btn-red { background: var(--danger); }
     .btn-ghost {
-      background: transparent;
-      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(248, 250, 252, 0.22);
       color: var(--text);
     }
 
@@ -175,6 +175,81 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 12px;
+    }
+
+    .vcard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .vcard {
+      border-radius: 16px;
+      padding: 14px;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 65%, #064e3b 100%);
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 136px;
+      position: relative;
+    }
+
+    .vcard.mae-style {
+      background: linear-gradient(135deg, #7f1d1d 0%, #1e293b 60%, #78350f 100%);
+    }
+
+    .vcard.frozen {
+      opacity: 0.62;
+      filter: grayscale(45%);
+    }
+
+    .vcard-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: rgba(248, 250, 252, 0.85);
+      font-weight: 700;
+    }
+
+    .vcard-chip {
+      width: 28px;
+      height: 20px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #fde68a, #d97706);
+      display: inline-block;
+    }
+
+    .vcard-balance {
+      font-size: 1.24rem;
+      font-weight: 800;
+      margin: 10px 0 4px 0;
+    }
+
+    .vcard-number {
+      font-size: 0.76rem;
+      letter-spacing: 1.5px;
+      color: rgba(248, 250, 252, 0.78);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .vcard-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .vcard-actions button {
+      padding: 5px 9px;
+      font-size: 0.72rem;
+      border-radius: 8px;
     }
 
     .list-item {
@@ -335,7 +410,7 @@
       <h1>PoketKu</h1>
       <div class="sub" id="bulanAktifLabel">Bulan Semasa</div>
     </div>
-    <span class="badge">v1.5 Maybank & MAE</span>
+    <span class="badge">v1.6 Virtual Card</span>
   </header>
 
   <main>
@@ -361,12 +436,12 @@
       </div>
 
       <div class="card">
-        <h2>Virtual Bank (Maybank & MAE)</h2>
+        <h2>Virtual Card & Akaun Maya</h2>
         <div id="senaraiVirtualBank"></div>
 
         <hr style="border: none; border-top: 1px solid var(--border); margin: 12px 0;" />
 
-        <h3>Pindah Dana Antara Virtual Bank</h3>
+        <h3>Pindah Dana Antara Virtual Card</h3>
         <label for="trDari">Dari Akaun</label>
         <select id="trDari"></select>
 
@@ -382,15 +457,15 @@
 
         <hr style="border: none; border-top: 1px solid var(--border); margin: 12px 0;" />
 
-        <h3>Tambah Virtual Bank Baharu</h3>
-        <label for="vbNama">Nama Akaun Maya</label>
+        <h3>Tambah Virtual Card Baharu</h3>
+        <label for="vbNama">Nama Akaun / Kad Maya</label>
         <input type="text" id="vbNama" placeholder="Contoh: Tabung Kecemasan" />
 
         <label for="vbBaki">Baki Awal (RM)</label>
         <input type="number" id="vbBaki" step="0.01" min="0" placeholder="0.00" />
 
         <div class="btn-row">
-          <button class="btn-green" onclick="tambahVirtualBank()">+ Tambah Akaun</button>
+          <button class="btn-green" onclick="tambahVirtualBank()">+ Tambah Kad</button>
         </div>
       </div>
 
@@ -407,7 +482,7 @@
         <label for="dmTarikh">Tarikh</label>
         <input type="date" id="dmTarikh" />
 
-        <label for="dmVBank">Masuk Ke Virtual Bank</label>
+        <label for="dmVBank">Masuk Ke Virtual Card</label>
         <select id="dmVBank"></select>
 
         <label for="dmSumber">Sumber</label>
@@ -462,7 +537,7 @@
         <label for="rsTarikh">Tarikh</label>
         <input type="date" id="rsTarikh" />
 
-        <label for="rsVBank">Tolak Dari Virtual Bank</label>
+        <label for="rsVBank">Tolak Dari Virtual Card</label>
         <select id="rsVBank"></select>
 
         <label for="rsKedai">Kedai / Merchant</label>
@@ -510,7 +585,7 @@
             <div class="stat-val pos" id="komitmenPaidCount">0 / 16</div>
           </div>
         </div>
-        <label for="kmBayarVBank">Bayar Komitmen Dari Virtual Bank</label>
+        <label for="kmBayarVBank">Bayar Komitmen Dari Virtual Card</label>
         <select id="kmBayarVBank"></select>
         <div class="btn-row">
           <button class="btn-green" onclick="hantarTelegramReminder()">Hantar Telegram</button>
@@ -601,17 +676,17 @@
   <!-- MODAL UBAH BAKI VIRTUAL BANK -->
   <div id="editVbModal" class="modal-backdrop">
     <div class="modal-box">
-      <h3 style="margin: 0 0 8px 0;">Laras Virtual Bank</h3>
+      <h3 style="margin: 0 0 8px 0;">Laras Virtual Card</h3>
       <input type="hidden" id="editVbId" />
 
-      <label for="editVbNama">Nama Akaun Maya</label>
+      <label for="editVbNama">Nama Akaun / Kad Maya</label>
       <input type="text" id="editVbNama" />
 
       <label for="editVbBaki">Baki Semasa (RM)</label>
       <input type="number" id="editVbBaki" step="0.01" />
 
       <div class="btn-row">
-        <button class="btn-green" onclick="simpanEditVirtualBank()">Simpan Akaun</button>
+        <button class="btn-green" onclick="simpanEditVirtualBank()">Simpan Kad</button>
         <button class="btn-ghost" onclick="tutupEditVbModal()">Batal</button>
       </div>
     </div>
@@ -640,8 +715,8 @@
 
   <script>
     const DEFAULT_VIRTUAL_BANK = [
-      { id: 1, nama: 'Maybank', baki: 0.00 },
-      { id: 2, nama: 'MAE', baki: 0.00 }
+      { id: 1, nama: 'Maybank', baki: 0.00, frozen: false },
+      { id: 2, nama: 'MAE', baki: 0.00, frozen: false }
     ];
 
     const DEFAULT_KOMITMEN = [
@@ -769,14 +844,14 @@
     function tambahVirtualBank() {
       const nama = document.getElementById('vbNama').value.trim();
       const baki = parseFloat(document.getElementById('vbBaki').value || 0);
-      if (!nama) return showToast('Masukkan nama Virtual Bank');
+      if (!nama) return showToast('Masukkan nama Virtual Card');
       const nextId = state.virtualBank.reduce((m, v) => Math.max(m, Number(v.id || 0)), 0) + 1;
-      state.virtualBank.push({ id: nextId, nama, baki: isNaN(baki) ? 0 : baki });
+      state.virtualBank.push({ id: nextId, nama, baki: isNaN(baki) ? 0 : baki, frozen: false });
       saveState();
       renderAll();
       document.getElementById('vbNama').value = '';
       document.getElementById('vbBaki').value = '';
-      showToast(`Virtual Bank "${nama}" ditambah`);
+      showToast(`Virtual Card "${nama}" ditambah`);
     }
 
     function bukaEditVbModal(id) {
@@ -796,7 +871,7 @@
       const id = Number(document.getElementById('editVbId').value);
       const nama = document.getElementById('editVbNama').value.trim();
       const baki = parseFloat(document.getElementById('editVbBaki').value);
-      if (!nama) return showToast('Nama akaun tidak boleh kosong');
+      if (!nama) return showToast('Nama kad tidak boleh kosong');
       if (isNaN(baki)) return showToast('Baki tidak sah');
       const vb = state.virtualBank.find(v => v.id === id);
       if (!vb) return;
@@ -805,7 +880,25 @@
       saveState();
       renderAll();
       tutupEditVbModal();
-      showToast('Virtual Bank dikemas kini');
+      showToast('Virtual Card dikemas kini');
+    }
+
+    function toggleBekuVirtualBank(id) {
+      const vb = state.virtualBank.find(v => v.id === id);
+      if (!vb) return;
+      vb.frozen = !vb.frozen;
+      saveState();
+      renderAll();
+      showToast(vb.frozen ? `"${vb.nama}" dikunci` : `"${vb.nama}" dibuka semula`);
+    }
+
+    function pilihDariVirtualBank(id) {
+      const trDari = document.getElementById('trDari');
+      if (trDari) {
+        trDari.value = String(id);
+        trDari.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Akaun asal dipilih untuk pindah dana');
+      }
     }
 
     function pindahVirtualBank() {
@@ -1373,18 +1466,28 @@
 
       const vbContainer = document.getElementById('senaraiVirtualBank');
       vbContainer.innerHTML = state.virtualBank.length
-        ? state.virtualBank.map(v => `
-            <div class="list-item">
-              <div>
-                <div class="item-title">${escapeHtml(v.nama)}</div>
-                <div class="item-sub ${Number(v.baki || 0) >= 0 ? 'pos' : 'neg'}" style="font-weight: 700; font-size: 0.85rem;">
-                  ${formatRM(v.baki)}
+        ? `<div class="vcard-grid">` + state.virtualBank.map(v => {
+            const isMae = String(v.nama || '').toLowerCase().includes('mae');
+            const last4 = String(1000 + (Number(v.id || 1) * 137) % 9000);
+            return `
+              <div class="vcard ${isMae ? 'mae-style' : ''} ${v.frozen ? 'frozen' : ''}">
+                <div>
+                  <div class="vcard-top">
+                    <span>${escapeHtml(v.nama)}</span>
+                    <span class="vcard-chip"></span>
+                  </div>
+                  <div class="vcard-balance">${formatRM(v.baki)}</div>
+                  <div class="vcard-number">•••• •••• •••• ${last4}${v.frozen ? ' • DIKUNCI' : ''}</div>
+                </div>
+                <div class="vcard-actions">
+                  <button class="btn-ghost" onclick="bukaEditVbModal(${v.id})">Laras</button>
+                  <button class="btn-ghost" onclick="pilihDariVirtualBank(${v.id})">Pindah</button>
+                  <button class="btn-ghost" onclick="toggleBekuVirtualBank(${v.id})">${v.frozen ? 'Buka' : 'Kunci'}</button>
                 </div>
               </div>
-              <button class="btn-ghost" style="padding: 6px 10px; font-size: 0.75rem;" onclick="bukaEditVbModal(${v.id})">Laras</button>
-            </div>
-          `).join('')
-        : '<div class="empty-msg">Tiada Virtual Bank.</div>';
+            `;
+          }).join('') + `</div>`
+        : '<div class="empty-msg">Tiada Virtual Card.</div>';
 
       renderVirtualBankSelects();
 
