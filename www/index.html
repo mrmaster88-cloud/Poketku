@@ -229,10 +229,10 @@
       margin-bottom: 12px;
     }
 
-    /* STACKED SWIPEABLE REALISTIC DEBIT CARDS (WITHOUT CARD NUMBER) */
+    /* STACKED SWIPEABLE REALISTIC DEBIT CARDS (TANPA NO KAD & TANPA EXPIRED) */
     .deck-wrap {
       position: relative;
-      height: 214px;
+      height: 204px;
       margin-bottom: 10px;
       user-select: none;
       touch-action: pan-y;
@@ -243,7 +243,7 @@
       left: 0;
       right: 0;
       top: 0;
-      height: 192px;
+      height: 182px;
       border-radius: 18px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -374,7 +374,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
     .emv-chip {
@@ -416,29 +416,6 @@
       gap: 8px;
     }
 
-    .valid-thru-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .valid-lbl {
-      font-size: 0.56rem;
-      line-height: 1.05;
-      font-weight: 700;
-      color: #e2e8f0;
-      text-transform: uppercase;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-    }
-
-    .valid-val {
-      font-family: "Courier New", Courier, monospace;
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
-
     .scard-bal-pill {
       background: rgba(9, 13, 22, 0.88);
       backdrop-filter: blur(6px);
@@ -449,7 +426,6 @@
       font-weight: 800;
       color: #fef08a;
       font-variant-numeric: tabular-nums;
-      margin-right: 6px;
     }
 
     .network-mark {
@@ -689,7 +665,7 @@
       <h1>PoketKu</h1>
       <div class="sub" id="bulanAktifLabel">Bulan Semasa</div>
     </div>
-    <span class="badge">v2.5 Clean Card</span>
+    <span class="badge">v2.6 Minimal Card</span>
   </header>
 
   <main>
@@ -1042,9 +1018,9 @@
 
   <script>
     const DEFAULT_VIRTUAL_BANK = [
-      { id: 1, nama: 'Maybank', baki: 0.00, frozen: false, expiry: '01/29' },
-      { id: 2, nama: 'MAE', baki: 0.00, frozen: false, expiry: '08/28' },
-      { id: 3, nama: "Touch 'n Go", baki: 0.00, frozen: false, expiry: '11/28' }
+      { id: 1, nama: 'Maybank', baki: 0.00, frozen: false },
+      { id: 2, nama: 'MAE', baki: 0.00, frozen: false },
+      { id: 3, nama: "Touch 'n Go", baki: 0.00, frozen: false }
     ];
 
     const DEFAULT_KOMITMEN = [
@@ -1112,16 +1088,13 @@
 
     function ensureDefaultAccounts(list) {
       const arr = Array.isArray(list) && list.length
-        ? list.map((v, idx) => ({
-            ...v,
-            expiry: v.expiry || `0${(idx % 9) + 1}/29`
-          }))
+        ? list.map(v => ({ ...v }))
         : JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK));
 
       const hasTng = arr.some(v => /touch.?n.?go|tng/i.test(String(v.nama || '')));
       if (!hasTng) {
         const nextId = arr.reduce((m, v) => Math.max(m, Number(v.id || 0)), 0) + 1;
-        arr.push({ id: nextId, nama: "Touch 'n Go", baki: 0.00, frozen: false, expiry: '11/28' });
+        arr.push({ id: nextId, nama: "Touch 'n Go", baki: 0.00, frozen: false });
       }
       return arr;
     }
@@ -1413,8 +1386,7 @@
         id: nextId,
         nama,
         baki: isNaN(baki) ? 0 : baki,
-        frozen: false,
-        expiry: '12/29'
+        frozen: false
       });
       activeCardIndex = state.virtualBank.length - 1;
       saveState();
@@ -1504,7 +1476,7 @@
       const lower = String(nama || '').toLowerCase();
       if (lower.includes('maybank')) {
         return `
-          <svg class="scard-bg" viewBox="0 0 420 200" preserveAspectRatio="xMidYMid slice">
+          <svg class="scard-bg" viewBox="0 0 420 190" preserveAspectRatio="xMidYMid slice">
             <defs>
               <linearGradient id="mbbScenery" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#064e3b"/>
@@ -1512,23 +1484,23 @@
                 <stop offset="100%" stop-color="#0f172a"/>
               </linearGradient>
             </defs>
-            <rect width="420" height="200" fill="url(#mbbScenery)"/>
-            <path d="M 0 112 Q 120 76 245 114 T 420 98 L 420 200 L 0 200 Z" fill="#14532d" opacity="0.88"/>
-            <path d="M 0 142 Q 180 110 420 136 L 420 200 L 0 200 Z" fill="#052e16" opacity="0.92"/>
-            <rect x="275" y="40" width="115" height="60" rx="4" fill="#1e293b" opacity="0.85"/>
-            <path d="M 262 42 L 332 18 L 402 42 Z" fill="#0f172a"/>
-            <path d="M 270 60 L 332 40 L 394 60 Z" fill="#1e293b"/>
-            <rect x="292" y="62" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
-            <rect x="318" y="62" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
-            <rect x="344" y="62" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
-            <circle cx="96" cy="142" r="2.2" fill="#fef08a"/>
-            <circle cx="142" cy="150" r="2" fill="#fef08a"/>
-            <circle cx="210" cy="138" r="2.2" fill="#fef08a"/>
+            <rect width="420" height="190" fill="url(#mbbScenery)"/>
+            <path d="M 0 106 Q 120 72 245 108 T 420 92 L 420 190 L 0 190 Z" fill="#14532d" opacity="0.88"/>
+            <path d="M 0 134 Q 180 104 420 128 L 420 190 L 0 190 Z" fill="#052e16" opacity="0.92"/>
+            <rect x="275" y="38" width="115" height="58" rx="4" fill="#1e293b" opacity="0.85"/>
+            <path d="M 262 40 L 332 16 L 402 40 Z" fill="#0f172a"/>
+            <path d="M 270 58 L 332 38 L 394 58 Z" fill="#1e293b"/>
+            <rect x="292" y="60" width="14" height="15" fill="#fbbf24" opacity="0.75"/>
+            <rect x="318" y="60" width="14" height="15" fill="#fbbf24" opacity="0.75"/>
+            <rect x="344" y="60" width="14" height="15" fill="#fbbf24" opacity="0.75"/>
+            <circle cx="96" cy="134" r="2.2" fill="#fef08a"/>
+            <circle cx="142" cy="142" r="2" fill="#fef08a"/>
+            <circle cx="210" cy="130" r="2.2" fill="#fef08a"/>
           </svg>`;
       }
       if (lower.includes('mae')) {
         return `
-          <svg class="scard-bg" viewBox="0 0 420 200" preserveAspectRatio="xMidYMid slice">
+          <svg class="scard-bg" viewBox="0 0 420 190" preserveAspectRatio="xMidYMid slice">
             <defs>
               <linearGradient id="maeScenery" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#3b0764"/>
@@ -1536,15 +1508,15 @@
                 <stop offset="100%" stop-color="#c2410c"/>
               </linearGradient>
             </defs>
-            <rect width="420" height="200" fill="url(#maeScenery)"/>
-            <circle cx="330" cy="50" r="38" fill="#fde047" opacity="0.32"/>
-            <path d="M 0 118 Q 130 86 270 120 T 420 106 L 420 200 L 0 200 Z" fill="#1e1b4b" opacity="0.82"/>
-            <path d="M 0 148 Q 200 120 420 146 L 420 200 L 0 200 Z" fill="#090d16" opacity="0.92"/>
+            <rect width="420" height="190" fill="url(#maeScenery)"/>
+            <circle cx="330" cy="48" r="38" fill="#fde047" opacity="0.32"/>
+            <path d="M 0 112 Q 130 82 270 114 T 420 100 L 420 190 L 0 190 Z" fill="#1e1b4b" opacity="0.82"/>
+            <path d="M 0 140 Q 200 114 420 138 L 420 190 L 0 190 Z" fill="#090d16" opacity="0.92"/>
           </svg>`;
       }
       if (lower.includes('touch') || lower.includes('tng')) {
         return `
-          <svg class="scard-bg" viewBox="0 0 420 200" preserveAspectRatio="xMidYMid slice">
+          <svg class="scard-bg" viewBox="0 0 420 190" preserveAspectRatio="xMidYMid slice">
             <defs>
               <linearGradient id="tngScenery" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#075985"/>
@@ -1552,21 +1524,21 @@
                 <stop offset="100%" stop-color="#0f172a"/>
               </linearGradient>
             </defs>
-            <rect width="420" height="200" fill="url(#tngScenery)"/>
-            <path d="M 0 116 Q 150 88 310 118 T 420 109 L 420 200 L 0 200 Z" fill="#082f49" opacity="0.88"/>
-            <path d="M 0 144 Q 210 122 420 144 L 420 200 L 0 200 Z" fill="#041b2d" opacity="0.94"/>
+            <rect width="420" height="190" fill="url(#tngScenery)"/>
+            <path d="M 0 110 Q 150 84 310 112 T 420 103 L 420 190 L 0 190 Z" fill="#082f49" opacity="0.88"/>
+            <path d="M 0 136 Q 210 116 420 136 L 420 190 L 0 190 Z" fill="#041b2d" opacity="0.94"/>
           </svg>`;
       }
       return `
-        <svg class="scard-bg" viewBox="0 0 420 200" preserveAspectRatio="xMidYMid slice">
+        <svg class="scard-bg" viewBox="0 0 420 190" preserveAspectRatio="xMidYMid slice">
           <defs>
             <linearGradient id="defScenery" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#065f46"/>
               <stop offset="100%" stop-color="#0f172a"/>
             </linearGradient>
           </defs>
-          <rect width="420" height="200" fill="url(#defScenery)"/>
-          <path d="M 0 126 Q 200 100 420 126 L 420 200 L 0 200 Z" fill="#022c22" opacity="0.9"/>
+          <rect width="420" height="190" fill="url(#defScenery)"/>
+          <path d="M 0 120 Q 200 94 420 120 L 420 190 L 0 190 Z" fill="#022c22" opacity="0.9"/>
         </svg>`;
     }
 
@@ -2258,7 +2230,6 @@
       if (state.virtualBank.length) {
         const cardsHtml = state.virtualBank.map((v, idx) => {
           const st = getDebitCardStyle(v.nama);
-          const expText = hideBalance ? '••/••' : escapeHtml(v.expiry || '01/29');
 
           return `
             <div class="scard ${v.frozen ? 'frozen' : ''}" data-index="${idx}">
@@ -2285,16 +2256,10 @@
               </div>
 
               <div class="scard-bottom">
-                <div class="valid-thru-box">
-                  <span class="valid-lbl">VALID<br/>THRU</span>
-                  <span class="valid-val">${expText}</span>
-                </div>
-                <div style="display:flex; align-items:flex-end;">
-                  <span class="scard-bal-pill">${formatRM(v.baki, true)}</span>
-                  <div class="network-mark">
-                    <span class="network-visa">VISA</span>
-                    <span class="network-sub">${st.subLabel}</span>
-                  </div>
+                <span class="scard-bal-pill">${formatRM(v.baki, true)}</span>
+                <div class="network-mark">
+                  <span class="network-visa">VISA</span>
+                  <span class="network-sub">${st.subLabel}</span>
                 </div>
               </div>
             </div>
