@@ -665,7 +665,7 @@
       <h1>PoketKu</h1>
       <div class="sub" id="bulanAktifLabel">Bulan Semasa</div>
     </div>
-    <span class="badge">v2.6 Minimal Card</span>
+    <span class="badge">v2.7 Auto Notif</span>
   </header>
 
   <main>
@@ -706,7 +706,7 @@
       <div class="card">
         <h2>Auto Income & Expense Dari Notifikasi Bank</h2>
         <div class="item-sub" style="margin-bottom: 8px;">
-          Kesan automatik <b>Maybank</b>, <b>MAE</b>, atau <b>Touch 'n Go</b> daripada teks notifikasi untuk tambah/tolak baki kad dan log ke Google Sheets.
+          Kesan automatik <b>Maybank</b>, <b>MAE</b>, atau <b>Touch 'n Go</b> daripada notifikasi latar belakang atau teks yang dimasukkan untuk tambah/tolak baki kad dan log ke Google Sheets.
         </div>
         <label for="notifAkaunFallback">Akaun Lalai Jika Tidak Dinyatakan Dalam Teks</label>
         <select id="notifAkaunFallback">
@@ -720,8 +720,8 @@
 
         <div class="btn-row">
           <button class="btn-lime" onclick="prosesNotifDariInput()">Proses Notifikasi</button>
-          <button class="btn-ghost" onclick="isiContohNotif('tng')">Contoh TNG (-RM12.80)</button>
-          <button class="btn-ghost" onclick="isiContohNotif('mae_in')">Contoh MAE (+RM150)</button>
+          <button class="btn-ghost" onclick="isiContohNotif('tng')">Contoh Expense (-RM12.80)</button>
+          <button class="btn-ghost" onclick="isiContohNotif('mae_in')">Contoh Income (+RM150)</button>
         </div>
       </div>
 
@@ -1156,14 +1156,17 @@
     }
 
     function kesanJenisTransaksi(lowerText) {
+      const incomePatterns = [
+        /\breceived\b/, /\bcredited\b/, /\bcredit\b/, /\bdeposit\b/,
+        /\brefund\b/, /\bterima\b/, /\bduit masuk\b/, /\bgaji\b/, /\bsalary\b/,
+        /\btopup\b/, /\btop up\b/, /\breload\b/, /\bmoney in\b/, /\bincoming\b/,
+        /\breceived rm\b.*\bfrom\b/, /\bduitnow\b.*\breceived\b/, /\bcredited to\b/
+      ];
       const expensePatterns = [
         /\bpaid\b/, /\bpayment\b/, /\bdebit\b/, /\bdebited\b/,
         /\btransfer\b/, /\btransferred\b/, /\bpurchase\b/, /\bbayar\b/,
-        /\bbelanja\b/, /\btolak\b/, /\bwithdrawn\b/, /\bduitnow\b/, /\btol\b/, /\bqr\b/
-      ];
-      const incomePatterns = [
-        /\breceived\b/, /\bcredited\b/, /\bcredit\b/, /\bdeposit\b/,
-        /\brefund\b/, /\bterima\b/, /\bduit masuk\b/, /\bgaji\b/, /\bsalary\b/, /\btopup\b/, /\breload\b/
+        /\bbelanja\b/, /\btolak\b/, /\bwithdrawn\b/, /\bduitnow\b/, /\btol\b/, /\bqr\b/,
+        /\bmoney out\b/, /\boutgoing\b/
       ];
 
       if (incomePatterns.some(rx => rx.test(lowerText))) return 'income';
@@ -1175,12 +1178,12 @@
       const gabungan = `${packageName} ${rawText}`.toLowerCase();
       let targetNama = fallbackNama;
 
-      if (/touch.?n.?go|tng/i.test(gabungan)) {
+      if (/touch.?n.?go|tng|tngdigital/i.test(gabungan)) {
         targetNama = "Touch 'n Go";
-      } else if (/maybank|mbb/i.test(gabungan) && !/\bmae\b/i.test(gabungan)) {
-        targetNama = 'Maybank';
-      } else if (/\bmae\b/i.test(gabungan)) {
+      } else if (/\bmae\b|maybank2u\.life/i.test(gabungan)) {
         targetNama = 'MAE';
+      } else if (/maybank|mbb|maybank2u/i.test(gabungan)) {
+        targetNama = 'Maybank';
       }
 
       let vb = state.virtualBank.find(v => {
