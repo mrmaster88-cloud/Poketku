@@ -229,10 +229,10 @@
       margin-bottom: 12px;
     }
 
-    /* STACKED SWIPEABLE REALISTIC DEBIT CARDS */
+    /* STACKED SWIPEABLE REALISTIC DEBIT CARDS (WITHOUT CARD NUMBER) */
     .deck-wrap {
       position: relative;
-      height: 224px;
+      height: 214px;
       margin-bottom: 10px;
       user-select: none;
       touch-action: pan-y;
@@ -243,7 +243,7 @@
       left: 0;
       right: 0;
       top: 0;
-      height: 202px;
+      height: 192px;
       border-radius: 18px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -253,7 +253,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 12px 14px;
+      padding: 13px 14px;
       background: #09131c;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, filter 0.25s ease;
       will-change: transform;
@@ -281,7 +281,7 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: linear-gradient(180deg, rgba(4, 10, 18, 0.22) 0%, rgba(4, 10, 18, 0.42) 55%, rgba(4, 10, 18, 0.68) 100%);
+      background: linear-gradient(180deg, rgba(4, 10, 18, 0.22) 0%, rgba(4, 10, 18, 0.42) 55%, rgba(4, 10, 18, 0.72) 100%);
     }
 
     .scard-top {
@@ -374,12 +374,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 4px;
+      margin-top: 6px;
     }
 
     .emv-chip {
-      width: 42px;
-      height: 31px;
+      width: 44px;
+      height: 33px;
       border-radius: 6px;
       background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 45%, #cbd5e1 100%);
       border: 1px solid rgba(15, 23, 42, 0.55);
@@ -400,26 +400,11 @@
       background: rgba(15, 23, 42, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.28);
       color: #f8fafc;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
       letter-spacing: 0.3px;
-    }
-
-    .card-pan-row {
-      position: relative;
-      z-index: 2;
-      font-family: "Courier New", Courier, monospace;
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      color: #ffffff;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .scard-bottom {
@@ -455,12 +440,12 @@
     }
 
     .scard-bal-pill {
-      background: rgba(9, 13, 22, 0.86);
+      background: rgba(9, 13, 22, 0.88);
       backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 255, 255, 0.24);
       padding: 4px 10px;
       border-radius: 8px;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 800;
       color: #fef08a;
       font-variant-numeric: tabular-nums;
@@ -704,7 +689,7 @@
       <h1>PoketKu</h1>
       <div class="sub" id="bulanAktifLabel">Bulan Semasa</div>
     </div>
-    <span class="badge">v2.4 Auto Notif</span>
+    <span class="badge">v2.5 Clean Card</span>
   </header>
 
   <main>
@@ -1057,9 +1042,9 @@
 
   <script>
     const DEFAULT_VIRTUAL_BANK = [
-      { id: 1, nama: 'Maybank', baki: 0.00, frozen: false, pan: '4283 3210 0001 8291', expiry: '01/29' },
-      { id: 2, nama: 'MAE', baki: 0.00, frozen: false, pan: '5412 8890 4410 2098', expiry: '08/28' },
-      { id: 3, nama: "Touch 'n Go", baki: 0.00, frozen: false, pan: '6014 9201 7734 5510', expiry: '11/28' }
+      { id: 1, nama: 'Maybank', baki: 0.00, frozen: false, expiry: '01/29' },
+      { id: 2, nama: 'MAE', baki: 0.00, frozen: false, expiry: '08/28' },
+      { id: 3, nama: "Touch 'n Go", baki: 0.00, frozen: false, expiry: '11/28' }
     ];
 
     const DEFAULT_KOMITMEN = [
@@ -1125,17 +1110,10 @@
       return `${y}-${m}-${day}`;
     }
 
-    function randomDigits(len) {
-      let s = '';
-      for (let i = 0; i < len; i++) s += Math.floor(Math.random() * 10);
-      return s;
-    }
-
     function ensureDefaultAccounts(list) {
       const arr = Array.isArray(list) && list.length
         ? list.map((v, idx) => ({
             ...v,
-            pan: v.pan || `${randomDigits(4)} ${randomDigits(4)} ${randomDigits(4)} ${randomDigits(4)}`,
             expiry: v.expiry || `0${(idx % 9) + 1}/29`
           }))
         : JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK));
@@ -1143,7 +1121,7 @@
       const hasTng = arr.some(v => /touch.?n.?go|tng/i.test(String(v.nama || '')));
       if (!hasTng) {
         const nextId = arr.reduce((m, v) => Math.max(m, Number(v.id || 0)), 0) + 1;
-        arr.push({ id: nextId, nama: "Touch 'n Go", baki: 0.00, frozen: false, pan: '6014 9201 7734 5510', expiry: '11/28' });
+        arr.push({ id: nextId, nama: "Touch 'n Go", baki: 0.00, frozen: false, expiry: '11/28' });
       }
       return arr;
     }
@@ -1336,15 +1314,15 @@
     }
 
     function getNativeBankNotifPlugin() {
-      return window.Capacitor &&
-        window.Capacitor.Plugins &&
-        window.Capacitor.Plugins.BankNotif ? window.Capacitor.Plugins.BankNotif : null;
+      const cap = window.Capacitor;
+      if (!cap || !cap.Plugins) return null;
+      return cap.Plugins.BankNotif || cap.Plugins.BankNotifPlugin || null;
     }
 
     async function bukaAksesNotifikasiAndroid() {
       const plugin = getNativeBankNotifPlugin();
       if (!plugin || typeof plugin.openNotificationSettings !== 'function') {
-        showToast('Hanya tersedia dalam PoketKu APK (Capacitor)');
+        showToast('Plugin BankNotif belum dikesan — semak build Capacitor APK');
         return;
       }
       try {
@@ -1436,7 +1414,6 @@
         nama,
         baki: isNaN(baki) ? 0 : baki,
         frozen: false,
-        pan: `${randomDigits(4)} ${randomDigits(4)} ${randomDigits(4)} ${randomDigits(4)}`,
         expiry: '12/29'
       });
       activeCardIndex = state.virtualBank.length - 1;
@@ -1527,7 +1504,7 @@
       const lower = String(nama || '').toLowerCase();
       if (lower.includes('maybank')) {
         return `
-          <svg class="scard-bg" viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice">
+          <svg class="scard-bg" viewBox="0 0 420 200" preserveAspectRatio="xMidYMid slice">
             <defs>
               <linearGradient id="mbbScenery" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#064e3b"/>
@@ -1535,23 +1512,23 @@
                 <stop offset="100%" stop-color="#0f172a"/>
               </linearGradient>
             </defs>
-            <rect width="420" height="210" fill="url(#mbbScenery)"/>
-            <path d="M 0 118 Q 120 82 245 120 T 420 105 L 420 210 L 0 210 Z" fill="#14532d" opacity="0.88"/>
-            <path d="M 0 148 Q 180 116 420 142 L 420 210 L 0 210 Z" fill="#052e16" opacity="0.92"/>
-            <rect x="275" y="42" width="115" height="62" rx="4" fill="#1e293b" opacity="0.85"/>
-            <path d="M 262 44 L 332 20 L 402 44 Z" fill="#0f172a"/>
-            <path d="M 270 62 L 332 42 L 394 62 Z" fill="#1e293b"/>
-            <rect x="292" y="64" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
-            <rect x="318" y="64" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
-            <rect x="344" y="64" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
-            <circle cx="96" cy="148" r="2.2" fill="#fef08a"/>
-            <circle cx="142" cy="156" r="2" fill="#fef08a"/>
-            <circle cx="210" cy="144" r="2.2" fill="#fef08a"/>
+            <rect width="420" height="200" fill="url(#mbbScenery)"/>
+            <path d="M 0 112 Q 120 76 245 114 T 420 98 L 420 200 L 0 200 Z" fill="#14532d" opacity="0.88"/>
+            <path d="M 0 142 Q 180 110 420 136 L 420 200 L 0 200 Z" fill="#052e16" opacity="0.92"/>
+            <rect x="275" y="40" width="115" height="60" rx="4" fill="#1e293b" opacity="0.85"/>
+            <path d="M 262 42 L 332 18 L 402 42 Z" fill="#0f172a"/>
+            <path d="M 270 60 L 332 40 L 394 60 Z" fill="#1e293b"/>
+            <rect x="292" y="62" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
+            <rect x="318" y="62" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
+            <rect x="344" y="62" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
+            <circle cx="96" cy="142" r="2.2" fill="#fef08a"/>
+            <circle cx="142" cy="150" r="2" fill="#fef08a"/>
+            <circle cx="210" cy="138" r="2.2" fill="#fef08a"/>
           </svg>`;
       }
       if (lower.includes('mae')) {
         return `
-          <svg class="scard-bg" viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice">
+          <svg class="scard-bg" viewBox="0 0 420 200" preserveAspectRatio="xMidYMid slice">
             <defs>
               <linearGradient id="maeScenery" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#3b0764"/>
@@ -1559,15 +1536,15 @@
                 <stop offset="100%" stop-color="#c2410c"/>
               </linearGradient>
             </defs>
-            <rect width="420" height="210" fill="url(#maeScenery)"/>
-            <circle cx="330" cy="52" r="38" fill="#fde047" opacity="0.32"/>
-            <path d="M 0 125 Q 130 92 270 126 T 420 112 L 420 210 L 0 210 Z" fill="#1e1b4b" opacity="0.82"/>
-            <path d="M 0 154 Q 200 126 420 152 L 420 210 L 0 210 Z" fill="#090d16" opacity="0.92"/>
+            <rect width="420" height="200" fill="url(#maeScenery)"/>
+            <circle cx="330" cy="50" r="38" fill="#fde047" opacity="0.32"/>
+            <path d="M 0 118 Q 130 86 270 120 T 420 106 L 420 200 L 0 200 Z" fill="#1e1b4b" opacity="0.82"/>
+            <path d="M 0 148 Q 200 120 420 146 L 420 200 L 0 200 Z" fill="#090d16" opacity="0.92"/>
           </svg>`;
       }
       if (lower.includes('touch') || lower.includes('tng')) {
         return `
-          <svg class="scard-bg" viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice">
+          <svg class="scard-bg" viewBox="0 0 420 200" preserveAspectRatio="xMidYMid slice">
             <defs>
               <linearGradient id="tngScenery" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#075985"/>
@@ -1575,21 +1552,21 @@
                 <stop offset="100%" stop-color="#0f172a"/>
               </linearGradient>
             </defs>
-            <rect width="420" height="210" fill="url(#tngScenery)"/>
-            <path d="M 0 122 Q 150 94 310 124 T 420 115 L 420 210 L 0 210 Z" fill="#082f49" opacity="0.88"/>
-            <path d="M 0 150 Q 210 128 420 150 L 420 210 L 0 210 Z" fill="#041b2d" opacity="0.94"/>
+            <rect width="420" height="200" fill="url(#tngScenery)"/>
+            <path d="M 0 116 Q 150 88 310 118 T 420 109 L 420 200 L 0 200 Z" fill="#082f49" opacity="0.88"/>
+            <path d="M 0 144 Q 210 122 420 144 L 420 200 L 0 200 Z" fill="#041b2d" opacity="0.94"/>
           </svg>`;
       }
       return `
-        <svg class="scard-bg" viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice">
+        <svg class="scard-bg" viewBox="0 0 420 200" preserveAspectRatio="xMidYMid slice">
           <defs>
             <linearGradient id="defScenery" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#065f46"/>
               <stop offset="100%" stop-color="#0f172a"/>
             </linearGradient>
           </defs>
-          <rect width="420" height="210" fill="url(#defScenery)"/>
-          <path d="M 0 132 Q 200 105 420 132 L 420 210 L 0 210 Z" fill="#022c22" opacity="0.9"/>
+          <rect width="420" height="200" fill="url(#defScenery)"/>
+          <path d="M 0 126 Q 200 100 420 126 L 420 200 L 0 200 Z" fill="#022c22" opacity="0.9"/>
         </svg>`;
     }
 
@@ -2281,9 +2258,6 @@
       if (state.virtualBank.length) {
         const cardsHtml = state.virtualBank.map((v, idx) => {
           const st = getDebitCardStyle(v.nama);
-          const panText = hideBalance
-            ? '•••• •••• •••• ' + String(v.pan || '8291').slice(-4)
-            : escapeHtml(v.pan || '4283 3210 0001 8291');
           const expText = hideBalance ? '••/••' : escapeHtml(v.expiry || '01/29');
 
           return `
@@ -2309,8 +2283,6 @@
                 <div class="emv-chip"></div>
                 <div class="mydebit-badge">◈ MyDebit</div>
               </div>
-
-              <div class="card-pan-row">${panText}</div>
 
               <div class="scard-bottom">
                 <div class="valid-thru-box">
