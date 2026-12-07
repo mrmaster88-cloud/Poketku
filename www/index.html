@@ -229,10 +229,10 @@
       margin-bottom: 12px;
     }
 
-    /* STACKED SWIPEABLE CARDS */
+    /* STACKED SWIPEABLE REALISTIC DEBIT CARDS */
     .deck-wrap {
       position: relative;
-      height: 196px;
+      height: 224px;
       margin-bottom: 10px;
       user-select: none;
       touch-action: pan-y;
@@ -243,18 +243,18 @@
       left: 0;
       right: 0;
       top: 0;
-      height: 174px;
-      border-radius: 20px;
+      height: 202px;
+      border-radius: 18px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       box-shadow:
-        0 14px 28px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        0 16px 32px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 13px;
-      background: #0f172a;
+      padding: 12px 14px;
+      background: #09131c;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, filter 0.25s ease;
       will-change: transform;
     }
@@ -264,7 +264,7 @@
     }
 
     .scard.frozen {
-      filter: grayscale(55%);
+      filter: grayscale(60%);
     }
 
     .scard-bg {
@@ -276,58 +276,150 @@
       pointer-events: none;
     }
 
+    .scard-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(4, 10, 18, 0.22) 0%, rgba(4, 10, 18, 0.42) 55%, rgba(4, 10, 18, 0.68) 100%);
+    }
+
     .scard-top {
       position: relative;
       z-index: 2;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
+      gap: 6px;
     }
 
-    .scard-emblem {
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      display: flex;
+    .bank-brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 6px;
+      border-radius: 7px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      letter-spacing: -0.2px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-mbb {
+      background: #facc15;
+      color: #111827;
+    }
+
+    .brand-mae {
+      background: linear-gradient(90deg, #e11d48, #be185d);
+      color: #fff;
+    }
+
+    .brand-tng {
+      background: linear-gradient(90deg, #0284c7, #0369a1);
+      color: #fff;
+    }
+
+    .brand-other {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-tiger {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: #111827;
+      color: #facc15;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
       font-size: 0.78rem;
-      letter-spacing: 0.5px;
-      box-shadow:
-        0 8px 16px rgba(0, 0, 0, 0.5),
-        inset 0 2px 3px rgba(255, 255, 255, 0.55);
-      border: 2px solid rgba(255, 255, 255, 0.34);
     }
 
-    .emblem-maybank {
-      background: radial-gradient(circle at 30% 25%, #fef08a, #eab308 65%, #a16207);
-      color: #1c1917;
+    .scard-top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .emblem-mae {
-      background: radial-gradient(circle at 30% 25%, #fda4af, #e11d48 65%, #881337);
-      color: #fff;
-    }
-
-    .emblem-other {
-      background: radial-gradient(circle at 30% 25%, #7dd3fc, #0284c7 65%, #075985);
-      color: #fff;
+    .paywave-txt {
+      font-size: 0.68rem;
+      line-height: 1.05;
+      text-align: right;
+      font-weight: 700;
+      color: #f8fafc;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
     }
 
     .scard-quick-btns {
       display: flex;
-      gap: 5px;
+      gap: 4px;
     }
 
     .scard-quick-btns button {
       background: rgba(11, 15, 23, 0.78);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #f8fafc;
-      padding: 4px 9px;
-      font-size: 0.7rem;
+      padding: 3px 8px;
+      font-size: 0.68rem;
       border-radius: 999px;
+    }
+
+    .scard-mid {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .emv-chip {
+      width: 42px;
+      height: 31px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 45%, #cbd5e1 100%);
+      border: 1px solid rgba(15, 23, 42, 0.55);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 3px 8px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .emv-chip::before {
+      content: "";
+      position: absolute;
+      inset: 6px 9px;
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      border-radius: 3px;
+    }
+
+    .mydebit-badge {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #f8fafc;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .card-pan-row {
+      position: relative;
+      z-index: 2;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .scard-bottom {
@@ -337,30 +429,69 @@
       justify-content: space-between;
       align-items: flex-end;
       gap: 8px;
-      margin-top: auto;
     }
 
-    .scard-pill {
-      background: rgba(11, 15, 23, 0.82);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 5px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
+    .valid-thru-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .valid-lbl {
+      font-size: 0.56rem;
+      line-height: 1.05;
       font-weight: 700;
-      color: #f8fafc;
+      color: #e2e8f0;
+      text-transform: uppercase;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    .valid-val {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
     .scard-bal-pill {
-      background: rgba(11, 15, 23, 0.88);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 5px 12px;
-      border-radius: 10px;
-      font-size: 0.86rem;
+      background: rgba(9, 13, 22, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
       font-weight: 800;
-      color: #f8fafc;
+      color: #fef08a;
       font-variant-numeric: tabular-nums;
+      margin-right: 6px;
+    }
+
+    .network-mark {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1;
+    }
+
+    .network-visa {
+      background: #ffffff;
+      color: #1e3a8a;
+      font-style: italic;
+      font-weight: 900;
+      font-size: 0.96rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .network-sub {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 2px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     }
 
     .deck-controls {
@@ -573,7 +704,7 @@
       <h1>PoketKu</h1>
       <div class="sub" id="bulanAktifLabel">Bulan Semasa</div>
     </div>
-    <span class="badge">v2.1 Stable Deck</span>
+    <span class="badge">v2.4 Auto Notif</span>
   </header>
 
   <main>
@@ -608,6 +739,28 @@
           <div class="btn-row">
             <button class="btn-lime" onclick="pindahVirtualBank()">Pindah Dana</button>
           </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Auto Income & Expense Dari Notifikasi Bank</h2>
+        <div class="item-sub" style="margin-bottom: 8px;">
+          Kesan automatik <b>Maybank</b>, <b>MAE</b>, atau <b>Touch 'n Go</b> daripada teks notifikasi untuk tambah/tolak baki kad dan log ke Google Sheets.
+        </div>
+        <label for="notifAkaunFallback">Akaun Lalai Jika Tidak Dinyatakan Dalam Teks</label>
+        <select id="notifAkaunFallback">
+          <option value="MAE">MAE</option>
+          <option value="Maybank">Maybank</option>
+          <option value="Touch 'n Go">Touch 'n Go</option>
+        </select>
+
+        <label for="notifRawInput">Teks Notifikasi Bank / eWallet</label>
+        <textarea id="notifRawInput" placeholder="Contoh: You have paid RM 14.50 to ZUS Coffee using Touch 'n Go eWallet / You received RM 250.00 in MAE"></textarea>
+
+        <div class="btn-row">
+          <button class="btn-lime" onclick="prosesNotifDariInput()">Proses Notifikasi</button>
+          <button class="btn-ghost" onclick="isiContohNotif('tng')">Contoh TNG (-RM12.80)</button>
+          <button class="btn-ghost" onclick="isiContohNotif('mae_in')">Contoh MAE (+RM150)</button>
         </div>
       </div>
 
@@ -798,6 +951,17 @@
     <!-- TAB 4: PROFIL / DATA -->
     <section id="tab-profil" class="tab-panel">
       <div class="card">
+        <h2>Kebenaran Notifikasi Android (APK)</h2>
+        <div class="item-sub" style="margin-bottom: 10px;">
+          Aktifkan <b>Notification access</b> untuk PoketKu supaya notifikasi bank/e-dompet dikesan secara automatik di latar belakang.
+        </div>
+        <div class="btn-row">
+          <button class="btn-lime" onclick="bukaAksesNotifikasiAndroid()">Buka Akses Notifikasi</button>
+          <button class="btn-ghost" onclick="flushNativeBankNotifs()">Semak Queue Notifikasi</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h2>Sandaran & Pengurusan Data</h2>
         <div class="item-sub" style="margin-bottom: 10px;">
           Semua data disimpan secara setempat (<i>local storage</i>) pada peranti anda dan boleh diselaraskan ke Google Sheets.
@@ -893,8 +1057,9 @@
 
   <script>
     const DEFAULT_VIRTUAL_BANK = [
-      { id: 1, nama: 'Maybank', baki: 0.00, frozen: false },
-      { id: 2, nama: 'MAE', baki: 0.00, frozen: false }
+      { id: 1, nama: 'Maybank', baki: 0.00, frozen: false, pan: '4283 3210 0001 8291', expiry: '01/29' },
+      { id: 2, nama: 'MAE', baki: 0.00, frozen: false, pan: '5412 8890 4410 2098', expiry: '08/28' },
+      { id: 3, nama: "Touch 'n Go", baki: 0.00, frozen: false, pan: '6014 9201 7734 5510', expiry: '11/28' }
     ];
 
     const DEFAULT_KOMITMEN = [
@@ -921,7 +1086,8 @@
       virtualBank: JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK)),
       duitMasuk: [],
       resit: [],
-      komitmen: JSON.parse(JSON.stringify(DEFAULT_KOMITMEN))
+      komitmen: JSON.parse(JSON.stringify(DEFAULT_KOMITMEN)),
+      processedNotifs: []
     };
     let activeCardIndex = 0;
     let hideBalance = false;
@@ -959,22 +1125,45 @@
       return `${y}-${m}-${day}`;
     }
 
+    function randomDigits(len) {
+      let s = '';
+      for (let i = 0; i < len; i++) s += Math.floor(Math.random() * 10);
+      return s;
+    }
+
+    function ensureDefaultAccounts(list) {
+      const arr = Array.isArray(list) && list.length
+        ? list.map((v, idx) => ({
+            ...v,
+            pan: v.pan || `${randomDigits(4)} ${randomDigits(4)} ${randomDigits(4)} ${randomDigits(4)}`,
+            expiry: v.expiry || `0${(idx % 9) + 1}/29`
+          }))
+        : JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK));
+
+      const hasTng = arr.some(v => /touch.?n.?go|tng/i.test(String(v.nama || '')));
+      if (!hasTng) {
+        const nextId = arr.reduce((m, v) => Math.max(m, Number(v.id || 0)), 0) + 1;
+        arr.push({ id: nextId, nama: "Touch 'n Go", baki: 0.00, frozen: false, pan: '6014 9201 7734 5510', expiry: '11/28' });
+      }
+      return arr;
+    }
+
     function loadState() {
       const raw = safeStorageGet(STORAGE_KEY);
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
-          state.virtualBank = Array.isArray(parsed.virtualBank) && parsed.virtualBank.length
-            ? parsed.virtualBank
-            : JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK));
+          state.virtualBank = ensureDefaultAccounts(parsed.virtualBank);
           state.duitMasuk = Array.isArray(parsed.duitMasuk) ? parsed.duitMasuk : [];
           state.resit = Array.isArray(parsed.resit) ? parsed.resit : [];
           state.komitmen = Array.isArray(parsed.komitmen)
             ? parsed.komitmen
             : JSON.parse(JSON.stringify(DEFAULT_KOMITMEN));
+          state.processedNotifs = Array.isArray(parsed.processedNotifs) ? parsed.processedNotifs : [];
         } catch (e) {
           state.virtualBank = JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK));
           state.komitmen = JSON.parse(JSON.stringify(DEFAULT_KOMITMEN));
+          state.processedNotifs = [];
         }
       }
       hideBalance = safeStorageGet('pk_hide_bal') === '1';
@@ -1014,6 +1203,178 @@
       activeCardIndex = idx;
       renderAll();
     }
+
+    function kesanJenisTransaksi(lowerText) {
+      const expensePatterns = [
+        /\bpaid\b/, /\bpayment\b/, /\bdebit\b/, /\bdebited\b/,
+        /\btransfer\b/, /\btransferred\b/, /\bpurchase\b/, /\bbayar\b/,
+        /\bbelanja\b/, /\btolak\b/, /\bwithdrawn\b/, /\bduitnow\b/, /\btol\b/, /\bqr\b/
+      ];
+      const incomePatterns = [
+        /\breceived\b/, /\bcredited\b/, /\bcredit\b/, /\bdeposit\b/,
+        /\brefund\b/, /\bterima\b/, /\bduit masuk\b/, /\bgaji\b/, /\bsalary\b/, /\btopup\b/, /\breload\b/
+      ];
+
+      if (incomePatterns.some(rx => rx.test(lowerText))) return 'income';
+      if (expensePatterns.some(rx => rx.test(lowerText))) return 'expense';
+      return 'expense';
+    }
+
+    function kesanAkaunDariNotif(rawText, fallbackNama = 'MAE', packageName = '') {
+      const gabungan = `${packageName} ${rawText}`.toLowerCase();
+      let targetNama = fallbackNama;
+
+      if (/touch.?n.?go|tng/i.test(gabungan)) {
+        targetNama = "Touch 'n Go";
+      } else if (/maybank|mbb/i.test(gabungan) && !/\bmae\b/i.test(gabungan)) {
+        targetNama = 'Maybank';
+      } else if (/\bmae\b/i.test(gabungan)) {
+        targetNama = 'MAE';
+      }
+
+      let vb = state.virtualBank.find(v => {
+        const n = String(v.nama || '').toLowerCase();
+        if (targetNama === "Touch 'n Go") return /touch.?n.?go|tng/.test(n);
+        return n === targetNama.toLowerCase();
+      });
+
+      if (!vb && state.virtualBank.length) {
+        vb = state.virtualBank[activeCardIndex] || state.virtualBank[0];
+      }
+      return vb || null;
+    }
+
+    async function prosesNotifikasiBankAutomatik(rawText, opts = {}) {
+      if (!Array.isArray(state.processedNotifs)) state.processedNotifs = [];
+      const text = String(rawText || '').trim();
+      if (!text) return showToast('Masukkan teks notifikasi dahulu');
+
+      const matchRM = text.match(/RM\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i);
+      const jumlah = matchRM ? parseFloat(matchRM[1].replace(/,/g, '')) : 0;
+      if (!jumlah || isNaN(jumlah) || jumlah <= 0) {
+        return showToast('Jumlah RM tidak ditemui dalam notifikasi');
+      }
+
+      const tarikh = opts.tarikh || todayISO();
+      const cleanKey = `${tarikh}|${jumlah.toFixed(2)}|${text.toLowerCase().replace(/\s+/g, ' ').slice(0, 80)}`;
+      if (state.processedNotifs.includes(cleanKey)) {
+        return showToast('Notifikasi ini sudah direkodkan (elak pendua)');
+      }
+
+      const jenis = kesanJenisTransaksi(text.toLowerCase());
+      const vb = kesanAkaunDariNotif(text, opts.fallbackAkaun || 'MAE', opts.packageName || '');
+      if (!vb) return showToast('Akaun sasaran tidak ditemui');
+
+      state.processedNotifs.unshift(cleanKey);
+      if (state.processedNotifs.length > 300) state.processedNotifs.length = 300;
+
+      const ringkasan = text.replace(/\s+/g, ' ').slice(0, 55);
+
+      if (jenis === 'income') {
+        larasBakiVirtualBank(vb.id, +jumlah);
+        state.duitMasuk.unshift({
+          id: Date.now(),
+          tarikh,
+          sumber: `Notif ${vb.nama}: ${ringkasan}`,
+          jumlah,
+          nota: text,
+          vbId: vb.id,
+          vbNama: vb.nama
+        });
+      } else {
+        larasBakiVirtualBank(vb.id, -jumlah);
+        state.resit.unshift({
+          id: Date.now(),
+          tarikh,
+          kedai: ringkasan,
+          kategori: 'Lain-lain',
+          jumlah,
+          nota: `Notif (${vb.nama}): ${text}`,
+          vbId: vb.id,
+          vbNama: vb.nama
+        });
+      }
+
+      const accIdx = state.virtualBank.findIndex(v => v.id === vb.id);
+      if (accIdx >= 0) activeCardIndex = accIdx;
+
+      saveState();
+      renderAll();
+
+      const synced = await hantarKeSheets({
+        action: 'bank_notif',
+        tarikh,
+        jenis,
+        akaun: vb.nama,
+        jumlah,
+        sumber: ringkasan,
+        rawText: text
+      });
+
+      const tanda = jenis === 'income' ? '+' : '-';
+      showToast(
+        synced
+          ? `${vb.nama} ${tanda}${formatRM(jumlah)} • Rekod & dihantar ke Sheets`
+          : `${vb.nama} ${tanda}${formatRM(jumlah)} (${jenis === 'income' ? 'Income' : 'Expense'})`
+      );
+    }
+
+    function prosesNotifDariInput() {
+      const teks = document.getElementById('notifRawInput').value;
+      const fallbackAkaun = document.getElementById('notifAkaunFallback').value || 'MAE';
+      prosesNotifikasiBankAutomatik(teks, { fallbackAkaun });
+    }
+
+    function isiContohNotif(mod) {
+      const ta = document.getElementById('notifRawInput');
+      if (mod === 'tng') {
+        ta.value = "You have paid RM 12.80 at Tealive using Touch 'n Go eWallet.";
+      } else if (mod === 'mae_in') {
+        ta.value = "You received RM 150.00 via DuitNow into your MAE account.";
+      }
+      ta.focus();
+    }
+
+    function getNativeBankNotifPlugin() {
+      return window.Capacitor &&
+        window.Capacitor.Plugins &&
+        window.Capacitor.Plugins.BankNotif ? window.Capacitor.Plugins.BankNotif : null;
+    }
+
+    async function bukaAksesNotifikasiAndroid() {
+      const plugin = getNativeBankNotifPlugin();
+      if (!plugin || typeof plugin.openNotificationSettings !== 'function') {
+        showToast('Hanya tersedia dalam PoketKu APK (Capacitor)');
+        return;
+      }
+      try {
+        await plugin.openNotificationSettings();
+      } catch (e) {
+        showToast('Gagal membuka tetapan notifikasi');
+      }
+    }
+
+    async function flushNativeBankNotifs() {
+      const plugin = getNativeBankNotifPlugin();
+      if (!plugin || typeof plugin.flushPendingNotifications !== 'function') {
+        return;
+      }
+      try {
+        const res = await plugin.flushPendingNotifications();
+        if (res && Number(res.flushed || 0) > 0) {
+          showToast(`Memproses ${res.flushed} notifikasi tertunggak...`);
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('poketku:bank-notif', (event) => {
+      const detail = event && event.detail ? event.detail : {};
+      const rawText = detail.text || detail.body || '';
+      const packageName = detail.packageName || '';
+      if (rawText) {
+        prosesNotifikasiBankAutomatik(rawText, { packageName });
+      }
+    });
 
     function loadSettings() {
       const sheetUrl = safeStorageGet('pk_sheet_url') || '';
@@ -1070,7 +1431,14 @@
       const baki = parseFloat(document.getElementById('vbBaki').value || 0);
       if (!nama) return showToast('Masukkan nama akaun');
       const nextId = state.virtualBank.reduce((m, v) => Math.max(m, Number(v.id || 0)), 0) + 1;
-      state.virtualBank.push({ id: nextId, nama, baki: isNaN(baki) ? 0 : baki, frozen: false });
+      state.virtualBank.push({
+        id: nextId,
+        nama,
+        baki: isNaN(baki) ? 0 : baki,
+        frozen: false,
+        pan: `${randomDigits(4)} ${randomDigits(4)} ${randomDigits(4)} ${randomDigits(4)}`,
+        expiry: '12/29'
+      });
       activeCardIndex = state.virtualBank.length - 1;
       saveState();
       renderAll();
@@ -1155,78 +1523,73 @@
       showToast(`Dipindah ${formatRM(jumlah)} ke ${keAcc.nama}`);
     }
 
-    function getIllustratedCardSvg(nama) {
+    function getDebitCardArtworkSvg(nama) {
       const lower = String(nama || '').toLowerCase();
-      if (lower.includes('mae')) {
-        return `
-          <svg class="scard-bg" viewBox="0 0 420 190" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <linearGradient id="maeSky" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#2e1065"/>
-                <stop offset="48%" stop-color="#9d174d"/>
-                <stop offset="100%" stop-color="#ea580c"/>
-              </linearGradient>
-              <radialGradient id="maeSun" cx="0.5" cy="0.5" r="0.5">
-                <stop offset="0%" stop-color="#fef08a"/>
-                <stop offset="65%" stop-color="#fb923c"/>
-                <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <rect width="420" height="190" fill="url(#maeSky)"/>
-            <circle cx="315" cy="56" r="46" fill="url(#maeSun)"/>
-            <rect x="232" y="54" width="12" height="92" rx="2" fill="#1e1b4b"/>
-            <rect x="250" y="54" width="12" height="92" rx="2" fill="#1e1b4b"/>
-            <polygon points="238,38 233,54 243,54" fill="#fbbf24"/>
-            <polygon points="256,38 251,54 261,54" fill="#fbbf24"/>
-            <line x1="244" y1="92" x2="250" y2="92" stroke="#fde047" stroke-width="2.5"/>
-            <path d="M 0 132 Q 110 104 220 134 T 420 124 L 420 190 L 0 190 Z" fill="#0f172a"/>
-            <path d="M 0 152 Q 180 128 420 156" stroke="#facc15" stroke-width="3.5" fill="none" opacity="0.8"/>
-          </svg>`;
-      }
       if (lower.includes('maybank')) {
         return `
-          <svg class="scard-bg" viewBox="0 0 420 190" preserveAspectRatio="xMidYMid slice">
+          <svg class="scard-bg" viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice">
             <defs>
-              <linearGradient id="mbbNight" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#050811"/>
-                <stop offset="52%" stop-color="#0f172a"/>
-                <stop offset="100%" stop-color="#1e1b4b"/>
-              </linearGradient>
-              <linearGradient id="mbbRiver" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#082f49"/>
-                <stop offset="55%" stop-color="#172554"/>
-                <stop offset="100%" stop-color="#042f2e"/>
+              <linearGradient id="mbbScenery" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#064e3b"/>
+                <stop offset="45%" stop-color="#0f766e"/>
+                <stop offset="100%" stop-color="#0f172a"/>
               </linearGradient>
             </defs>
-            <rect width="420" height="190" fill="url(#mbbNight)"/>
-            <circle cx="135" cy="26" r="1.8" fill="#fef08a"/>
-            <circle cx="205" cy="22" r="2.1" fill="#fef08a"/>
-            <circle cx="355" cy="28" r="1.9" fill="#fef08a"/>
-            <path d="M 0 124 C 130 105, 250 155, 420 118 L 420 190 L 0 190 Z" fill="url(#mbbRiver)"/>
-            <rect x="234" y="34" width="16" height="106" rx="4" fill="#1e293b" stroke="#facc15" stroke-width="1.3"/>
-            <rect x="262" y="34" width="16" height="106" rx="4" fill="#1e293b" stroke="#facc15" stroke-width="1.3"/>
-            <polygon points="242,14 236,34 248,34" fill="#facc15"/>
-            <polygon points="270,14 264,34 276,34" fill="#facc15"/>
-            <line x1="250" y1="82" x2="262" y2="82" stroke="#facc15" stroke-width="3.2"/>
-            <rect x="308" y="46" width="7" height="94" fill="#334155"/>
-            <circle cx="311.5" cy="44" r="5" fill="#fef08a"/>
-            <path d="M 0 132 C 125 102, 200 162, 420 120" stroke="#facc15" stroke-width="4.5" fill="none" opacity="0.82"/>
+            <rect width="420" height="210" fill="url(#mbbScenery)"/>
+            <path d="M 0 118 Q 120 82 245 120 T 420 105 L 420 210 L 0 210 Z" fill="#14532d" opacity="0.88"/>
+            <path d="M 0 148 Q 180 116 420 142 L 420 210 L 0 210 Z" fill="#052e16" opacity="0.92"/>
+            <rect x="275" y="42" width="115" height="62" rx="4" fill="#1e293b" opacity="0.85"/>
+            <path d="M 262 44 L 332 20 L 402 44 Z" fill="#0f172a"/>
+            <path d="M 270 62 L 332 42 L 394 62 Z" fill="#1e293b"/>
+            <rect x="292" y="64" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
+            <rect x="318" y="64" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
+            <rect x="344" y="64" width="14" height="16" fill="#fbbf24" opacity="0.75"/>
+            <circle cx="96" cy="148" r="2.2" fill="#fef08a"/>
+            <circle cx="142" cy="156" r="2" fill="#fef08a"/>
+            <circle cx="210" cy="144" r="2.2" fill="#fef08a"/>
+          </svg>`;
+      }
+      if (lower.includes('mae')) {
+        return `
+          <svg class="scard-bg" viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="maeScenery" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3b0764"/>
+                <stop offset="52%" stop-color="#9d174d"/>
+                <stop offset="100%" stop-color="#c2410c"/>
+              </linearGradient>
+            </defs>
+            <rect width="420" height="210" fill="url(#maeScenery)"/>
+            <circle cx="330" cy="52" r="38" fill="#fde047" opacity="0.32"/>
+            <path d="M 0 125 Q 130 92 270 126 T 420 112 L 420 210 L 0 210 Z" fill="#1e1b4b" opacity="0.82"/>
+            <path d="M 0 154 Q 200 126 420 152 L 420 210 L 0 210 Z" fill="#090d16" opacity="0.92"/>
+          </svg>`;
+      }
+      if (lower.includes('touch') || lower.includes('tng')) {
+        return `
+          <svg class="scard-bg" viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="tngScenery" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#075985"/>
+                <stop offset="55%" stop-color="#0369a1"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+            <rect width="420" height="210" fill="url(#tngScenery)"/>
+            <path d="M 0 122 Q 150 94 310 124 T 420 115 L 420 210 L 0 210 Z" fill="#082f49" opacity="0.88"/>
+            <path d="M 0 150 Q 210 128 420 150 L 420 210 L 0 210 Z" fill="#041b2d" opacity="0.94"/>
           </svg>`;
       }
       return `
-        <svg class="scard-bg" viewBox="0 0 420 190" preserveAspectRatio="xMidYMid slice">
+        <svg class="scard-bg" viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice">
           <defs>
-            <linearGradient id="skyDay" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0369a1"/>
-              <stop offset="60%" stop-color="#0f766e"/>
+            <linearGradient id="defScenery" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#065f46"/>
               <stop offset="100%" stop-color="#0f172a"/>
             </linearGradient>
           </defs>
-          <rect width="420" height="190" fill="url(#skyDay)"/>
-          <circle cx="330" cy="42" r="24" fill="#fef08a" opacity="0.45"/>
-          <rect x="215" y="54" width="24" height="92" fill="#1e293b" opacity="0.8"/>
-          <rect x="247" y="40" width="28" height="106" fill="#0f172a" opacity="0.88"/>
-          <path d="M 0 130 L 420 112" stroke="#e2e8f0" stroke-width="5.5" opacity="0.8"/>
+          <rect width="420" height="210" fill="url(#defScenery)"/>
+          <path d="M 0 132 Q 200 105 420 132 L 420 210 L 0 210 Z" fill="#022c22" opacity="0.9"/>
         </svg>`;
     }
 
@@ -1716,14 +2079,13 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (!parsed || typeof parsed !== 'object') throw new Error('Format tidak sah');
-          state.virtualBank = Array.isArray(parsed.virtualBank) && parsed.virtualBank.length
-            ? parsed.virtualBank
-            : JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK));
+          state.virtualBank = ensureDefaultAccounts(parsed.virtualBank);
           state.duitMasuk = Array.isArray(parsed.duitMasuk) ? parsed.duitMasuk : [];
           state.resit = Array.isArray(parsed.resit) ? parsed.resit : [];
           state.komitmen = Array.isArray(parsed.komitmen)
             ? parsed.komitmen
             : JSON.parse(JSON.stringify(DEFAULT_KOMITMEN));
+          state.processedNotifs = Array.isArray(parsed.processedNotifs) ? parsed.processedNotifs : [];
           activeCardIndex = 0;
           saveState();
           renderAll();
@@ -1741,7 +2103,8 @@
         virtualBank: JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK)),
         duitMasuk: [],
         resit: [],
-        komitmen: JSON.parse(JSON.stringify(DEFAULT_KOMITMEN))
+        komitmen: JSON.parse(JSON.stringify(DEFAULT_KOMITMEN)),
+        processedNotifs: []
       };
       activeCardIndex = 0;
       saveState();
@@ -1841,6 +2204,40 @@
       }
     }
 
+    function getDebitCardStyle(nama) {
+      const lower = String(nama || '').toLowerCase();
+      if (lower.includes('maybank')) {
+        return {
+          brandClass: 'brand-mbb',
+          brandText: 'Maybank',
+          showTiger: true,
+          subLabel: 'Debit'
+        };
+      }
+      if (lower.includes('mae')) {
+        return {
+          brandClass: 'brand-mae',
+          brandText: 'MAE',
+          showTiger: false,
+          subLabel: 'eWallet'
+        };
+      }
+      if (lower.includes('touch') || lower.includes('tng')) {
+        return {
+          brandClass: 'brand-tng',
+          brandText: "Touch 'n Go",
+          showTiger: false,
+          subLabel: 'eWallet'
+        };
+      }
+      return {
+        brandClass: 'brand-other',
+        brandText: escapeHtml(nama || 'Card'),
+        showTiger: false,
+        subLabel: 'Debit'
+      };
+    }
+
     function renderAll() {
       if (activeCardIndex >= state.virtualBank.length) {
         activeCardIndex = 0;
@@ -1883,27 +2280,50 @@
       const vbContainer = document.getElementById('senaraiVirtualBank');
       if (state.virtualBank.length) {
         const cardsHtml = state.virtualBank.map((v, idx) => {
-          const lower = String(v.nama || '').toLowerCase();
-          const emblemClass = lower.includes('mae')
-            ? 'emblem-mae'
-            : (lower.includes('maybank') ? 'emblem-maybank' : 'emblem-other');
-          const emblemCode = lower.includes('mae')
-            ? 'MAE'
-            : (lower.includes('maybank') ? 'MBB' : escapeHtml((v.nama || 'ACC').slice(0, 3).toUpperCase()));
+          const st = getDebitCardStyle(v.nama);
+          const panText = hideBalance
+            ? '•••• •••• •••• ' + String(v.pan || '8291').slice(-4)
+            : escapeHtml(v.pan || '4283 3210 0001 8291');
+          const expText = hideBalance ? '••/••' : escapeHtml(v.expiry || '01/29');
+
           return `
             <div class="scard ${v.frozen ? 'frozen' : ''}" data-index="${idx}">
-              ${getIllustratedCardSvg(v.nama)}
+              ${getDebitCardArtworkSvg(v.nama)}
+              <div class="scard-overlay"></div>
               <div class="scard-top">
-                <div class="scard-emblem ${emblemClass}">${emblemCode}</div>
-                <div class="scard-quick-btns">
-                  <button onclick="bukaEditVbModal(${v.id})">Laras</button>
-                  <button onclick="pilihDariVirtualBank(${v.id})">Pindah</button>
-                  <button onclick="toggleBekuVirtualBank(${v.id})">${v.frozen ? 'Buka' : 'Kunci'}</button>
+                <div class="bank-brand-tag ${st.brandClass}">
+                  ${st.showTiger ? '<span class="brand-tiger">🐯</span>' : ''}
+                  <span>${st.brandText}${v.frozen ? ' 🔒' : ''}</span>
+                </div>
+                <div class="scard-top-right">
+                  <div class="paywave-txt">Visa<br/>payWave )))</div>
+                  <div class="scard-quick-btns">
+                    <button onclick="bukaEditVbModal(${v.id})">Laras</button>
+                    <button onclick="pilihDariVirtualBank(${v.id})">Pindah</button>
+                    <button onclick="toggleBekuVirtualBank(${v.id})">${v.frozen ? 'Buka' : 'Kunci'}</button>
+                  </div>
                 </div>
               </div>
+
+              <div class="scard-mid">
+                <div class="emv-chip"></div>
+                <div class="mydebit-badge">◈ MyDebit</div>
+              </div>
+
+              <div class="card-pan-row">${panText}</div>
+
               <div class="scard-bottom">
-                <span class="scard-pill">${escapeHtml(v.nama)}${v.frozen ? ' 🔒' : ''}</span>
-                <span class="scard-bal-pill">${formatRM(v.baki, true)}</span>
+                <div class="valid-thru-box">
+                  <span class="valid-lbl">VALID<br/>THRU</span>
+                  <span class="valid-val">${expText}</span>
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <span class="scard-bal-pill">${formatRM(v.baki, true)}</span>
+                  <div class="network-mark">
+                    <span class="network-visa">VISA</span>
+                    <span class="network-sub">${st.subLabel}</span>
+                  </div>
+                </div>
               </div>
             </div>
           `;
@@ -1997,6 +2417,7 @@
         loadState();
         loadSettings();
         renderAll();
+        flushNativeBankNotifs();
         checkAutoReminderOnOpen();
       } catch (err) {
         console.error('Ralat init:', err);
