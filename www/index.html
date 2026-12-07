@@ -665,7 +665,7 @@
       <h1>PoketKu</h1>
       <div class="sub" id="bulanAktifLabel">Bulan Semasa</div>
     </div>
-    <span class="badge">v2.7 Auto Notif</span>
+    <span class="badge">v2.9 Monthly Auto-Reset</span>
   </header>
 
   <main>
@@ -775,16 +775,6 @@
       </div>
 
       <div class="card">
-        <h2>Sambungan Google Sheets</h2>
-        <label for="sheetUrl">Google Apps Script Web App URL (<code>.../exec</code>)</label>
-        <input type="url" id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveSettings()" />
-        <div class="btn-row">
-          <button onclick="saveSettings()">Simpan URL</button>
-          <button class="btn-ghost" onclick="syncKomitmenKeSheets()">Sync Komitmen Ke Sheets</button>
-        </div>
-      </div>
-
-      <div class="card">
         <h2>Senarai Duit Masuk Terkini</h2>
         <div id="senaraiDuitMasuk"></div>
       </div>
@@ -794,8 +784,9 @@
     <section id="tab-resit" class="tab-panel">
       <div class="card">
         <h2>Imbas Resit dengan Gemini AI</h2>
-        <label for="geminiKey">Gemini API Key (<code>AIza...</code>)</label>
-        <input type="password" id="geminiKey" placeholder="AIza..." onchange="saveSettings()" />
+        <div class="item-sub" style="margin-bottom: 6px;">
+          Tetapkan Gemini API Key di tab <b>Settings</b> jika belum diisi.
+        </div>
 
         <label for="resitFile">Pilih / Ambil Gambar Resit</label>
         <input type="file" id="resitFile" accept="image/*" capture="environment" onchange="previewResit(event)" />
@@ -803,7 +794,6 @@
 
         <div class="btn-row">
           <button id="btnScanAi" class="btn-amber" onclick="imbasResitGemini()">Imbas Resit AI</button>
-          <button class="btn-ghost" onclick="saveSettings()">Simpan API Key</button>
         </div>
       </div>
 
@@ -850,6 +840,9 @@
     <section id="tab-komitmen" class="tab-panel">
       <div class="card">
         <h2>Ringkasan Komitmen Bulanan</h2>
+        <div class="item-sub" style="margin-bottom: 8px;">
+          Status bayaran akan <b>auto-reset</b> kepada Belum Bayar setiap kali masuk bulan kalendar baharu.
+        </div>
         <div class="grid-2" style="margin-bottom: 8px;">
           <div>
             <div class="stat-label">Jumlah Komitmen</div>
@@ -857,7 +850,7 @@
           </div>
           <div>
             <div class="stat-label">Status Selesai</div>
-            <div class="stat-val pos" id="komitmenPaidCount">0 / 16</div>
+            <div class="stat-val pos" id="komitmenPaidCount">1 / 16</div>
           </div>
         </div>
         <label for="kmBayarVBank">Bayar Komitmen Dari Akaun</label>
@@ -865,7 +858,7 @@
         <div class="btn-row">
           <button class="btn-green" onclick="hantarTelegramReminder()">Hantar Telegram</button>
           <button class="btn-ghost" onclick="resetBulanBaru()">Reset Bulan Baru</button>
-          <button class="btn-ghost" onclick="pulihKomitmenAsal()">Pulih 16 Item Asal</button>
+          <button class="btn-ghost" onclick="pulihKomitmenAsal()">Pulih 16 Item Sheet</button>
         </div>
       </div>
 
@@ -878,28 +871,10 @@
         <input type="number" id="kmJumlah" step="0.01" min="0" placeholder="0.00" />
 
         <label for="kmAkhir">Tarikh Akhir / Jadual</label>
-        <input type="text" id="kmAkhir" placeholder="Contoh: 15hb atau Bulanan" />
+        <input type="text" id="kmAkhir" placeholder="Contoh: 28hb atau Bulanan" />
 
         <div class="btn-row">
           <button class="btn-green" onclick="tambahKomitmen()">+ Tambah Komitmen</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Tetapan Telegram & Auto Reminder</h2>
-        <label for="tgToken">Telegram Bot Token</label>
-        <input type="text" id="tgToken" placeholder="8880473368:AAEW07Vn3xcqaFZodvWwRU_-Q_xWHcFG" onchange="saveSettings()" />
-
-        <label for="tgChatId">Chat ID Anda</label>
-        <input type="text" id="tgChatId" placeholder="340029211" onchange="saveSettings()" />
-
-        <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;">
-          <input type="checkbox" id="tgAutoRemind" style="width: auto;" onchange="saveSettings()" />
-          <span>Auto hantar peringatan sekali sehari bila app dibuka (jika ada belum bayar)</span>
-        </label>
-
-        <div class="btn-row">
-          <button onclick="saveSettings()">Simpan Tetapan Telegram</button>
         </div>
       </div>
 
@@ -909,8 +884,38 @@
       </div>
     </section>
 
-    <!-- TAB 4: PROFIL / DATA -->
+    <!-- TAB 4: SETTINGS (SEMUA LINK, API KEY, TELEGRAM, NOTIFIKASI & SANDARAN) -->
     <section id="tab-profil" class="tab-panel">
+      <div class="card">
+        <h2>Tetapan Link & Integrasi API</h2>
+        <div class="item-sub" style="margin-bottom: 6px;">
+          Semua pautan Google Sheets, Gemini API Key, dan Telegram Bot dikumpulkan di sini.
+        </div>
+
+        <label for="sheetUrl">Google Apps Script Web App URL (<code>.../exec</code>)</label>
+        <input type="url" id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveSettings()" />
+
+        <label for="geminiKey">Gemini API Key (<code>AIza...</code>)</label>
+        <input type="password" id="geminiKey" placeholder="AIza..." onchange="saveSettings()" />
+
+        <label for="tgToken">Telegram Bot Token</label>
+        <input type="text" id="tgToken" placeholder="8880473368:AAEW07Vn3xcqaFZodvWwRU_-Q_xWHcFG" onchange="saveSettings()" />
+
+        <label for="tgChatId">Telegram Chat ID</label>
+        <input type="text" id="tgChatId" placeholder="340029211" onchange="saveSettings()" />
+
+        <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;">
+          <input type="checkbox" id="tgAutoRemind" style="width: auto;" onchange="saveSettings()" />
+          <span>Auto hantar peringatan Telegram sekali sehari bila app dibuka</span>
+        </label>
+
+        <div class="btn-row">
+          <button class="btn-lime" onclick="saveSettings()">Simpan Semua Tetapan</button>
+          <button class="btn-ghost" onclick="syncKomitmenKeSheets()">Sync Komitmen Ke Sheets</button>
+          <button class="btn-ghost" onclick="hantarTelegramReminder()">Uji Hantar Telegram</button>
+        </div>
+      </div>
+
       <div class="card">
         <h2>Kebenaran Notifikasi Android (APK)</h2>
         <div class="item-sub" style="margin-bottom: 10px;">
@@ -925,7 +930,7 @@
       <div class="card">
         <h2>Sandaran & Pengurusan Data</h2>
         <div class="item-sub" style="margin-bottom: 10px;">
-          Semua data disimpan secara setempat (<i>local storage</i>) pada peranti anda dan boleh diselaraskan ke Google Sheets.
+          Semua data disimpan secara setempat (<i>local storage</i>) pada peranti anda dan diselaraskan ke Google Sheets.
         </div>
         <div class="btn-row">
           <button onclick="eksportJson()">Eksport JSON</button>
@@ -1010,7 +1015,7 @@
     </button>
     <button class="nav-btn" data-tab="tab-profil" onclick="switchTab('tab-profil', this)">
       <span>⚙️</span>
-      <span>Data</span>
+      <span>Settings</span>
     </button>
   </nav>
 
@@ -1024,25 +1029,27 @@
     ];
 
     const DEFAULT_KOMITMEN = [
-      { id: 1,  item: 'Pinjaman Kereta',         bulanan: 850.00,  kekerapan: 'Bulanan', tarikhAkhir: '15hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 2,  item: 'Pinjaman / Sewa Rumah',   bulanan: 950.00,  kekerapan: 'Bulanan', tarikhAkhir: '07hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 3,  item: 'Bil Telefon',             bulanan: 68.00,   kekerapan: 'Bulanan', tarikhAkhir: '20hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 4,  item: 'Petrol Bulanan',          bulanan: 300.00,  kekerapan: 'Bulanan', tarikhAkhir: 'Bulanan', status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 5,  item: 'Bil Elektrik (TNB)',      bulanan: 145.00,  kekerapan: 'Bulanan', tarikhAkhir: '18hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 6,  item: 'Bil Air',                 bulanan: 25.00,   kekerapan: 'Bulanan', tarikhAkhir: '22hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 7,  item: 'Internet Rumah',          bulanan: 129.00,  kekerapan: 'Bulanan', tarikhAkhir: '12hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 8,  item: 'Pinjaman Peribadi',       bulanan: 260.00,  kekerapan: 'Bulanan', tarikhAkhir: '25hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 9,  item: 'PTPTN',                   bulanan: 100.00,  kekerapan: 'Bulanan', tarikhAkhir: '28hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 10, item: 'Takaful / Insurans Diri', bulanan: 150.00,  kekerapan: 'Bulanan', tarikhAkhir: '10hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 11, item: 'Tabung Anak',             bulanan: 150.00,  kekerapan: 'Bulanan', tarikhAkhir: '05hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 12, item: 'Nafkah / Keluarga',       bulanan: 150.00,  kekerapan: 'Bulanan', tarikhAkhir: '01hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 13, item: 'Penapis Air / Udara',     bulanan: 75.00,   kekerapan: 'Bulanan', tarikhAkhir: '14hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 14, item: 'Langganan Cloud / AI',    bulanan: 25.00,   kekerapan: 'Bulanan', tarikhAkhir: '19hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 15, item: 'Streaming Hiburan',       bulanan: 17.80,   kekerapan: 'Bulanan', tarikhAkhir: '21hb',    status: 'Belum Bayar', tarikhBayar: '' },
-      { id: 16, item: 'Simpanan Kecemasan',      bulanan: 26.00,   kekerapan: 'Bulanan', tarikhAkhir: '27hb',    status: 'Belum Bayar', tarikhBayar: '' }
+      { id: 1,  item: 'Kereta (RM 835) + Rumah (RM 880)', bulanan: 1715.00, kekerapan: 'Bulanan',        tarikhAkhir: '28hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 2,  item: 'Phone Bil',                        bulanan: 250.00,  kekerapan: 'Bulanan',        tarikhAkhir: '25hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 3,  item: 'Belanja Moon',                     bulanan: 250.00,  kekerapan: 'Bulanan',        tarikhAkhir: '01hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 4,  item: 'Minyak Petrol',                    bulanan: 200.00,  kekerapan: 'Bulanan',        tarikhAkhir: '30hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 5,  item: 'Bil Api (Elektrik)',               bulanan: 180.00,  kekerapan: 'Bulanan',        tarikhAkhir: '20hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 6,  item: 'Unifi',                            bulanan: 166.00,  kekerapan: 'Bulanan',        tarikhAkhir: '25hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 7,  item: 'Maintenance',                      bulanan: 156.00,  kekerapan: 'Bulanan',        tarikhAkhir: '10hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 8,  item: 'Cuckoo (RM 66 + RM 55)',           bulanan: 121.00,  kekerapan: 'Bulanan',        tarikhAkhir: '15hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 9,  item: 'Netflix',                          bulanan: 84.80,   kekerapan: 'Bulanan',        tarikhAkhir: '15hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 10, item: 'Zakat',                            bulanan: 80.00,   kekerapan: 'Bulanan',        tarikhAkhir: '28hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 11, item: 'Taekwondo',                        bulanan: 50.00,   kekerapan: 'Bulanan',        tarikhAkhir: '05hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 12, item: 'SSPN-i Eriqa',                     bulanan: 50.00,   kekerapan: 'Bulanan',        tarikhAkhir: '28hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 13, item: 'Insurans',                         bulanan: 48.00,   kekerapan: 'Bulanan',        tarikhAkhir: '20hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 14, item: 'Cukai Pintu (RM 150 / 6 bln)',     bulanan: 25.00,   kekerapan: '6 Bulan Sekali', tarikhAkhir: '28hb', status: 'Belum Bayar', tarikhBayar: '' },
+      { id: 15, item: 'Bil Air',                          bulanan: 20.00,   kekerapan: 'Bulanan',        tarikhAkhir: '20hb', status: 'Dah Bayar',   tarikhBayar: '2026-12-07' },
+      { id: 16, item: 'IWK (RM 90 / 6 bln)',              bulanan: 15.00,   kekerapan: '6 Bulan Sekali', tarikhAkhir: '28hb', status: 'Belum Bayar', tarikhBayar: '' }
     ];
 
     const STORAGE_KEY = 'poketku_state_v1';
+    const COMMIT_MONTH_KEY = 'pk_last_commit_month';
+
     let state = {
       virtualBank: JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK)),
       duitMasuk: [],
@@ -1084,6 +1091,35 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function currentMonthKey() {
+      return todayISO().slice(0, 7);
+    }
+
+    function checkAutoResetBulanBaru() {
+      const nowMonth = currentMonthKey();
+      const lastMonth = safeStorageGet(COMMIT_MONTH_KEY);
+
+      if (!lastMonth) {
+        safeStorageSet(COMMIT_MONTH_KEY, nowMonth);
+        return false;
+      }
+
+      if (lastMonth !== nowMonth) {
+        state.komitmen.forEach(k => {
+          k.status = 'Belum Bayar';
+          k.tarikhBayar = '';
+          k.vbId = null;
+        });
+        safeStorageSet(COMMIT_MONTH_KEY, nowMonth);
+        saveState();
+        syncKomitmenKeSheets();
+        showToast(`Bulan baharu (${nowMonth}): Komitmen auto-reset kepada Belum Bayar`);
+        return true;
+      }
+
+      return false;
     }
 
     function ensureDefaultAccounts(list) {
@@ -1350,7 +1386,7 @@
       safeStorageSet('pk_tg_token', document.getElementById('tgToken').value.trim());
       safeStorageSet('pk_tg_chat_id', document.getElementById('tgChatId').value.trim());
       safeStorageSet('pk_auto_tg', document.getElementById('tgAutoRemind').checked ? '1' : '0');
-      showToast('Tetapan disimpan');
+      showToast('Semua tetapan disimpan');
     }
 
     function switchTab(tabId, btnEl) {
@@ -1707,7 +1743,7 @@
 
     async function imbasResitGemini() {
       const apiKey = document.getElementById('geminiKey').value.trim();
-      if (!apiKey) return showToast('Masukkan Gemini API Key dahulu');
+      if (!apiKey) return showToast('Masukkan Gemini API Key di tab Settings dahulu');
       if (!resitBase64) return showToast('Pilih atau ambil gambar resit dahulu');
 
       const btn = document.getElementById('btnScanAi');
@@ -1895,12 +1931,13 @@
     }
 
     function pulihKomitmenAsal() {
-      if (!confirm('Pulihkan semula 16 komitmen lalai (RM 3,410.80)?')) return;
+      if (!confirm('Pulihkan semula 16 komitmen daripada Google Sheet (RM 3,410.80)?')) return;
       state.komitmen = JSON.parse(JSON.stringify(DEFAULT_KOMITMEN));
+      safeStorageSet(COMMIT_MONTH_KEY, currentMonthKey());
       saveState();
       renderAll();
       syncKomitmenKeSheets();
-      showToast('16 komitmen asal dipulihkan');
+      showToast('16 komitmen Google Sheet dipulihkan');
     }
 
     async function toggleKomitmenStatus(id) {
@@ -1945,7 +1982,7 @@
         action: 'sync_komitmen',
         komitmen: state.komitmen
       });
-      showToast(synced ? 'Komitmen dihantar ke Google Sheets' : 'Sila tetapkan URL Google Apps Script dahulu');
+      showToast(synced ? 'Komitmen dihantar ke Google Sheets' : 'Sila tetapkan URL Google Apps Script di tab Settings dahulu');
     }
 
     function resetBulanBaru() {
@@ -1955,6 +1992,7 @@
         k.tarikhBayar = '';
         k.vbId = null;
       });
+      safeStorageSet(COMMIT_MONTH_KEY, currentMonthKey());
       saveState();
       renderAll();
       syncKomitmenKeSheets();
@@ -1965,8 +2003,8 @@
       saveSettings();
       const token = document.getElementById('tgToken').value.trim();
       const chatId = document.getElementById('tgChatId').value.trim();
-      if (!token) return showToast('Bot Token kosong');
-      if (!chatId) return showToast('Tetapkan Chat ID dahulu (contoh: 340029211)');
+      if (!token) return showToast('Bot Token kosong — isi di tab Settings');
+      if (!chatId) return showToast('Tetapkan Chat ID di tab Settings dahulu');
 
       const unpaid = state.komitmen.filter(k => k.status !== 'Dah Bayar');
       const total = unpaid.reduce((s, k) => s + Number(k.bulanan || 0), 0);
@@ -2039,6 +2077,7 @@
             : JSON.parse(JSON.stringify(DEFAULT_KOMITMEN));
           state.processedNotifs = Array.isArray(parsed.processedNotifs) ? parsed.processedNotifs : [];
           activeCardIndex = 0;
+          safeStorageSet(COMMIT_MONTH_KEY, currentMonthKey());
           saveState();
           renderAll();
           showToast('Data berjaya diimport');
@@ -2050,7 +2089,7 @@
     }
 
     function resetSemuaData() {
-      if (!confirm('Padam semua rekod duit masuk, resit, akaun, dan reset komitmen?')) return;
+      if (!confirm('Padam semua rekod duit masuk, resit, akaun, dan reset komitmen ikut Google Sheet?')) return;
       state = {
         virtualBank: JSON.parse(JSON.stringify(DEFAULT_VIRTUAL_BANK)),
         duitMasuk: [],
@@ -2059,6 +2098,7 @@
         processedNotifs: []
       };
       activeCardIndex = 0;
+      safeStorageSet(COMMIT_MONTH_KEY, currentMonthKey());
       saveState();
       renderAll();
       showToast('Semua data telah direset');
@@ -2337,7 +2377,7 @@
               </div>
             `;
           }).join('')
-        : '<div class="empty-msg">Tiada komitmen disenaraikan. Tambah baharu atau tekan "Pulih 16 Item Asal".</div>';
+        : '<div class="empty-msg">Tiada komitmen disenaraikan. Tambah baharu atau tekan "Pulih 16 Item Sheet".</div>';
 
       renderChartExpenseBulanan();
     }
@@ -2356,6 +2396,7 @@
         document.getElementById('rsTarikh').value = todayISO();
         loadState();
         loadSettings();
+        checkAutoResetBulanBaru();
         renderAll();
         flushNativeBankNotifs();
         checkAutoReminderOnOpen();
