@@ -67,7 +67,7 @@ jobs:
           rm -rf android
           npx cap add android
 
-      - name: Generate Native Kotlin Files & Update AndroidManifest.xml
+      - name: Generate Native Kotlin Files, Update Manifest & Fix Duplicate Kotlin Stdlib
         run: |
           python3 - << 'PYEOF'
           import json
@@ -303,7 +303,46 @@ jobs:
 
           ET.indent(tree, space="    ")
           tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
-          print("AndroidManifest.xml berjaya dikemas kini!")
+
+          # Selaraskan versi kotlin-stdlib dalam android/build.gradle dan android/app/build.gradle
+          kotlin_fix_block = """
+          allprojects {
+              configurations.all {
+                  resolutionStrategy {
+                      force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
+                  }
+              }
+          }
+          """
+
+          root_gradle = "android/build.gradle"
+          if os.path.exists(root_gradle):
+              with open(root_gradle, "r", encoding="utf-8") as f:
+                  g_txt = f.read()
+              if "force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'" not in g_txt:
+                  with open(root_gradle, "w", encoding="utf-8") as f:
+                      f.write(g_txt + "\n" + kotlin_fix_block.strip() + "\n")
+
+          app_gradle = "android/app/build.gradle"
+          if os.path.exists(app_gradle):
+              with open(app_gradle, "r", encoding="utf-8") as f:
+                  a_txt = f.read()
+              if "configurations.all" not in a_txt:
+                  force_snip = """
+          configurations.all {
+              resolutionStrategy {
+                  force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
+                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
+              }
+          }
+          """.strip()
+                  with open(app_gradle, "w", encoding="utf-8") as f:
+                      f.write(a_txt + "\n" + force_snip + "\n")
+
+          print("Kotlin files, AndroidManifest.xml & Gradle kotlin-stdlib berjaya dikemas kini!")
           PYEOF
 
       - name: Sync Web Assets to Android
@@ -313,7 +352,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload PoketKu APK Artifact
         uses: actions/upload-artifact@v4
