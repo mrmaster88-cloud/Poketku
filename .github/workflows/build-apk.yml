@@ -44,20 +44,19 @@ jobs:
 
       - name: Generate Native Kotlin Files & Update AndroidManifest.xml
         run: |
-          python3 - << 'EOF'
+          python3 - << 'PYEOF'
           import json
           import os
           import re
           import xml.etree.ElementTree as ET
 
-          # 1. Kesan appId daripada capacitor.config.json atau build.gradle
           app_id = "com.azri.poketku"
           if os.path.exists("capacitor.config.json"):
               try:
                   with open("capacitor.config.json", "r", encoding="utf-8") as f:
                       cfg = json.load(f)
                       if cfg.get("appId"):
-                          app_id = cfg["appId"].strip()
+                          app_id = str(cfg["appId"]).strip()
               except Exception:
                   pass
           elif os.path.exists("android/app/build.gradle"):
@@ -68,183 +67,181 @@ jobs:
 
           pkg_path = os.path.join("android/app/src/main/java", *app_id.split("."))
           os.makedirs(pkg_path, exist_ok=True)
-          print(f"Menjana fail Kotlin dalam: {pkg_path} (package {app_id})")
+          print("Menjana fail Kotlin dalam:", pkg_path, "package:", app_id)
 
-          # 2. Jana BankNotificationListener.kt
-          listener_kt = f"""package {app_id}
+          listener_lines = [
+              f"package {app_id}",
+              "",
+              "import android.app.Notification",
+              "import android.content.Context",
+              "import android.service.notification.NotificationListenerService",
+              "import android.service.notification.StatusBarNotification",
+              "import org.json.JSONArray",
+              "import org.json.JSONObject",
+              "",
+              "class BankNotificationListener : NotificationListenerService() {",
+              "",
+              "    companion object {",
+              '        const val PREFS_NAME = "poketku_bank_notifs"',
+              '        const val KEY_QUEUE = "pending_queue"',
+              "",
+              "        fun enqueueNotification(context: Context, pkg: String, text: String, timestamp: Long) {",
+              "            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)",
+              '            val raw = prefs.getString(KEY_QUEUE, "[]") ?: "[]"',
+              "            val arr = try { JSONArray(raw) } catch (e: Exception) { JSONArray() }",
+              "",
+              "            val obj = JSONObject()",
+              '            obj.put("packageName", pkg)',
+              '            obj.put("text", text)',
+              '            obj.put("timestamp", timestamp)',
+              "            arr.put(obj)",
+              "",
+              "            while (arr.length() > 100) {",
+              "                arr.remove(0)",
+              "            }",
+              "",
+              "            prefs.edit().putString(KEY_QUEUE, arr.toString()).apply()",
+              "        }",
+              "    }",
+              "",
+              "    override fun onNotificationPosted(sbn: StatusBarNotification?) {",
+              "        if (sbn == null) return",
+              "        val pkg = sbn.packageName ?: return",
+              "        if (pkg == applicationContext.packageName) return",
+              "",
+              "        val extras = sbn.notification?.extras ?: return",
+              '        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: ""',
+              '        val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim() ?: ""',
+              '        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim() ?: ""',
+              "",
+              "        val body = if (bigText.isNotEmpty()) bigText else text",
+              '        val combined = listOf(title, body).filter { it.isNotEmpty() }.joinToString(" - ")',
+              "        if (combined.isEmpty()) return",
+              "",
+              '        val lower = (pkg + " " + combined).lowercase()',
+              "        val isBankOrWallet =",
+              '            lower.contains("maybank") ||',
+              '            lower.contains("mae") ||',
+              '            lower.contains("tng") ||',
+              '            lower.contains("touch") ||',
+              '            lower.contains("duitnow") ||',
+              '            lower.contains("rm ") ||',
+              '            Regex("rm\\\\s*[0-9]").containsMatchIn(lower)',
+              "",
+              "        if (!isBankOrWallet) return",
+              "",
+              "        val delivered = BankNotifPlugin.dispatchToWebView(pkg, combined, sbn.postTime)",
+              "        if (!delivered) {",
+              "            enqueueNotification(applicationContext, pkg, combined, sbn.postTime)",
+              "        }",
+              "    }",
+              "}",
+          ]
 
-          import android.app.Notification
-          import android.content.Context
-          import android.service.notification.NotificationListenerService
-          import android.service.notification.StatusBarNotification
-          import org.json.JSONArray
-          import org.json.JSONObject
+          plugin_lines = [
+              f"package {app_id}",
+              "",
+              "import android.content.Intent",
+              "import android.provider.Settings",
+              "import com.getcapacitor.JSObject",
+              "import com.getcapacitor.Plugin",
+              "import com.getcapacitor.PluginCall",
+              "import com.getcapacitor.PluginMethod",
+              "import com.getcapacitor.annotation.CapacitorPlugin",
+              "import org.json.JSONArray",
+              "import org.json.JSONObject",
+              "import java.lang.ref.WeakReference",
+              "",
+              '@CapacitorPlugin(name = "BankNotif")',
+              "class BankNotifPlugin : Plugin() {",
+              "",
+              "    companion object {",
+              "        private var instanceRef: WeakReference<BankNotifPlugin>? = null",
+              "",
+              "        fun dispatchToWebView(pkg: String, text: String, timestamp: Long): Boolean {",
+              "            val plugin = instanceRef?.get() ?: return false",
+              "            val bridge = plugin.bridge ?: return false",
+              "            val payload = JSONObject()",
+              '            payload.put("packageName", pkg)',
+              '            payload.put("text", text)',
+              '            payload.put("timestamp", timestamp)',
+              "",
+              "            val js = \"window.dispatchEvent(new CustomEvent('poketku:bank-notif', { detail: \" + payload.toString() + \" }));\"",
+              "            bridge.activity?.runOnUiThread {",
+              "                bridge.webView?.evaluateJavascript(js, null)",
+              "            }",
+              "            return true",
+              "        }",
+              "    }",
+              "",
+              "    override fun load() {",
+              "        super.load()",
+              "        instanceRef = WeakReference(this)",
+              "    }",
+              "",
+              "    @PluginMethod",
+              "    fun openNotificationSettings(call: PluginCall) {",
+              "        try {",
+              "            val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)",
+              "            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)",
+              "            context.startActivity(intent)",
+              "            call.resolve()",
+              "        } catch (e: Exception) {",
+              '            call.reject("Gagal membuka tetapan notifikasi: " + e.message)',
+              "        }",
+              "    }",
+              "",
+              "    @PluginMethod",
+              "    fun flushPendingNotifications(call: PluginCall) {",
+              "        val prefs = context.getSharedPreferences(BankNotificationListener.PREFS_NAME, Context.MODE_PRIVATE)",
+              '        val raw = prefs.getString(BankNotificationListener.KEY_QUEUE, "[]") ?: "[]"',
+              "        val arr = try { JSONArray(raw) } catch (e: Exception) { JSONArray() }",
+              "",
+              "        var count = 0",
+              "        for (i in 0 until arr.length()) {",
+              "            val item = arr.optJSONObject(i) ?: continue",
+              '            val pkg = item.optString("packageName", "")',
+              '            val text = item.optString("text", "")',
+              "            val ts = item.optLong(\"timestamp\", System.currentTimeMillis())",
+              "            if (text.isNotEmpty() && dispatchToWebView(pkg, text, ts)) {",
+              "                count++",
+              "            }",
+              "        }",
+              "",
+              "        if (count > 0) {",
+              '            prefs.edit().putString(BankNotificationListener.KEY_QUEUE, "[]").apply()',
+              "        }",
+              "",
+              "        val ret = JSObject()",
+              '        ret.put("flushed", count)',
+              "        call.resolve(ret)",
+              "    }",
+              "}",
+          ]
 
-          class BankNotificationListener : NotificationListenerService() {{
-
-              companion object {{
-                  const val PREFS_NAME = "poketku_bank_notifs"
-                  const val KEY_QUEUE = "pending_queue"
-
-                  fun enqueueNotification(context: Context, pkg: String, text: String, timestamp: Long) {{
-                      val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                      val raw = prefs.getString(KEY_QUEUE, "[]") ?: "[]"
-                      val arr = try {{ JSONArray(raw) }} catch (e: Exception) {{ JSONArray() }}
-
-                      val obj = JSONObject()
-                      obj.put("packageName", pkg)
-                      obj.put("text", text)
-                      obj.put("timestamp", timestamp)
-                      arr.put(obj)
-
-                      while (arr.length() > 100) {{
-                          arr.remove(0)
-                      }}
-
-                      prefs.edit().putString(KEY_QUEUE, arr.toString()).apply()
-                  }}
-              }}
-
-              override fun onNotificationPosted(sbn: StatusBarNotification?) {{
-                  if (sbn == null) return
-                  val pkg = sbn.packageName ?: return
-                  if (pkg == applicationContext.packageName) return
-
-                  val extras = sbn.notification?.extras ?: return
-                  val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
-                  val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim().orEmpty()
-                  val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
-
-                  val body = if (bigText.isNotEmpty()) bigText else text
-                  val combined = listOf(title, body).filter {{ it.isNotEmpty() }}.joinToString(" - ")
-                  if (combined.isEmpty()) return
-
-                  val lower = "${{pkg.lowercase()}} ${{combined.lowercase()}}"
-                  val isBankOrWallet =
-                      lower.contains("maybank") ||
-                      lower.contains("mae") ||
-                      lower.contains("tng") ||
-                      lower.contains("touch") ||
-                      lower.contains("duitnow") ||
-                      lower.contains("rm ") ||
-                      Regex("rm\\\\s*[0-9]").containsMatchIn(lower)
-
-                  if (!isBankOrWallet) return
-
-                  val delivered = BankNotifPlugin.dispatchToWebView(pkg, combined, sbn.postTime)
-                  if (!delivered) {{
-                      enqueueNotification(applicationContext, pkg, combined, sbn.postTime)
-                  }}
-              }}
-          }}
-          """
-
-          # 3. Jana BankNotifPlugin.kt
-          plugin_kt = f"""package {app_id}
-
-          import android.content.Context
-          import android.content.Intent
-          import android.provider.Settings
-          import com.getcapacitor.JSObject
-          import com.getcapacitor.Plugin
-          import com.getcapacitor.PluginCall
-          import com.getcapacitor.PluginMethod
-          import com.getcapacitor.annotation.CapacitorPlugin
-          import org.json.JSONArray
-          import org.json.JSONObject
-          import java.lang.ref.WeakReference
-
-          @CapacitorPlugin(name = "BankNotif")
-          class BankNotifPlugin : Plugin() {{
-
-              companion object {{
-                  private var instanceRef: WeakReference<BankNotifPlugin>? = null
-
-                  fun dispatchToWebView(pkg: String, text: String, timestamp: Long): Boolean {{
-                      val plugin = instanceRef?.get() ?: return false
-                      val bridge = plugin.bridge ?: return false
-                      val payload = JSONObject()
-                      payload.put("packageName", pkg)
-                      payload.put("text", text)
-                      payload.put("timestamp", timestamp)
-
-                      val js = "window.dispatchEvent(new CustomEvent('poketku:bank-notif', {{ detail: ${{payload}} }}));"
-                      bridge.activity?.runOnUiThread {{
-                          bridge.webView?.evaluateJavascript(js, null)
-                      }}
-                      return true
-                  }}
-              }}
-
-              override fun load() {{
-                  super.load()
-                  instanceRef = WeakReference(this)
-              }}
-
-              @PluginMethod
-              fun openNotificationSettings(call: PluginCall) {{
-                  try {{
-                      val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                      context.startActivity(intent)
-                      call.resolve()
-                  }} catch (e: Exception) {{
-                      call.reject("Gagal membuka tetapan notifikasi: ${{e.message}}")
-                  }}
-              }}
-
-              @PluginMethod
-              fun flushPendingNotifications(call: PluginCall) {{
-                  val prefs = context.getSharedPreferences(BankNotificationListener.PREFS_NAME, Context.MODE_PRIVATE)
-                  val raw = prefs.getString(BankNotificationListener.KEY_QUEUE, "[]") ?: "[]"
-                  val arr = try {{ JSONArray(raw) }} catch (e: Exception) {{ JSONArray() }}
-
-                  var count = 0
-                  for (i in 0 until arr.length()) {{
-                      val item = arr.optJSONObject(i) ?: continue
-                      val pkg = item.optString("packageName", "")
-                      val text = item.optString("text", "")
-                      val ts = item.optLong("timestamp", System.currentTimeMillis())
-                      if (text.isNotEmpty() && dispatchToWebView(pkg, text, ts)) {{
-                          count++
-                      }}
-                  }}
-
-                  if (count > 0) {{
-                      prefs.edit().putString(BankNotificationListener.KEY_QUEUE, "[]").apply()
-                  }}
-
-                  val ret = JSObject()
-                  ret.put("flushed", count)
-                  call.resolve(ret)
-              }}
-          }}
-          """
-
-          # 4. Jana MainActivity.kt (daftar BankNotifPlugin sebelum super.onCreate)
-          main_kt = f"""package {app_id}
-
-          import android.os.Bundle
-          import com.getcapacitor.BridgeActivity
-
-          class MainActivity : BridgeActivity() {{
-              override fun onCreate(savedInstanceState: Bundle?) {{
-                  registerPlugin(BankNotifPlugin::class.java)
-                  super.onCreate(savedInstanceState)
-              }}
-          }}
-          """
+          main_lines = [
+              f"package {app_id}",
+              "",
+              "import android.os.Bundle",
+              "import com.getcapacitor.BridgeActivity",
+              "",
+              "class MainActivity : BridgeActivity() {",
+              "    override fun onCreate(savedInstanceState: Bundle?) {",
+              "        registerPlugin(BankNotifPlugin::class.java)",
+              "        super.onCreate(savedInstanceState)",
+              "    }",
+              "}",
+          ]
 
           with open(os.path.join(pkg_path, "BankNotificationListener.kt"), "w", encoding="utf-8") as f:
-              f.write("\n".join(line[10:] if line.startswith("          ") else line for line in listener_kt.splitlines()) + "\n")
+              f.write("\n".join(listener_lines) + "\n")
 
           with open(os.path.join(pkg_path, "BankNotifPlugin.kt"), "w", encoding="utf-8") as f:
-              f.write("\n".join(line[10:] if line.startswith("          ") else line for line in plugin_kt.splitlines()) + "\n")
+              f.write("\n".join(plugin_lines) + "\n")
 
           with open(os.path.join(pkg_path, "MainActivity.kt"), "w", encoding="utf-8") as f:
-              f.write("\n".join(line[10:] if line.startswith("          ") else line for line in main_kt.splitlines()) + "\n")
+              f.write("\n".join(main_lines) + "\n")
 
-          # 5. Kemas kini AndroidManifest.xml
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           ANDROID_NS = "http://schemas.android.com/apk/res/android"
           ET.register_namespace("android", ANDROID_NS)
@@ -262,7 +259,6 @@ jobs:
 
           app_el = root.find("application")
           if app_el is not None:
-              # Tambah usesCleartextTraffic jika perlu
               app_el.set(f"{{{ANDROID_NS}}}usesCleartextTraffic", "true")
 
               has_service = any(
@@ -283,7 +279,7 @@ jobs:
           ET.indent(tree, space="    ")
           tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
           print("AndroidManifest.xml berjaya dikemas kini!")
-          EOF
+          PYEOF
 
       - name: Sync Web Assets to Android
         run: npx cap sync android
