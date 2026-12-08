@@ -67,9 +67,10 @@ jobs:
           rm -rf android
           npx cap add android
 
-      - name: Generate Safe Native Kotlin Files, Update Manifest & Fix Gradle
+      - name: Generate Safe Native Kotlin Files, Web Bridge, Manifest & Fix Gradle
         run: |
           python3 - << 'PYEOF'
+          import glob
           import json
           import os
           import re
@@ -143,22 +144,30 @@ jobs:
               '            val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: ""',
               '            val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim() ?: ""',
               '            val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim() ?: ""',
+              '            val subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.trim() ?: ""',
               "",
               "            val body = if (bigText.isNotEmpty()) bigText else text",
-              '            val combined = listOf(title, body).filter { it.isNotEmpty() }.joinToString(" - ")',
+              '            val combined = listOf(title, body, subText).filter { it.isNotEmpty() }.distinct().joinToString(" - ")',
               "            if (combined.isEmpty()) return",
               "",
-              '            val lower = (pkg + " " + combined).lowercase()',
-              "            val isBankOrWallet =",
+              "            val pkgLower = pkg.lowercase()",
+              "            val lower = (pkgLower + \" \" + combined.lowercase())",
+              "            val isTargetPkg =",
+              '                pkgLower.contains("maybank") ||',
+              '                pkgLower.contains("m2u") ||',
+              '                pkgLower.contains("mae") ||',
+              '                pkgLower.contains("tngdigital") ||',
+              '                pkgLower.contains("touchngo")',
+              "",
+              "            val isBankKeyword =",
               '                lower.contains("maybank") ||',
               '                lower.contains("mae") ||',
               '                lower.contains("tng") ||',
               '                lower.contains("touch") ||',
               '                lower.contains("duitnow") ||',
-              '                lower.contains("rm ") ||',
-              '                Regex("rm\\\\s*[0-9]").containsMatchIn(lower)',
+              '                Regex("\\\\b(rm|myr)\\\\s*[0-9]").containsMatchIn(lower)',
               "",
-              "            if (!isBankOrWallet) return",
+              "            if (!isTargetPkg && !isBankKeyword) return",
               "",
               "            val delivered = BankNotifPlugin.dispatchToWebView(pkg, combined, sbn.postTime)",
               "            if (!delivered) {",
@@ -173,9 +182,11 @@ jobs:
           plugin_lines = [
               f"package {app_id}",
               "",
+              "import android.content.ComponentName",
               "import android.content.Context",
               "import android.content.Intent",
               "import android.provider.Settings",
+              "import android.text.TextUtils",
               "import com.getcapacitor.JSObject",
               "import com.getcapacitor.Plugin",
               "import com.getcapacitor.PluginCall",
@@ -204,7 +215,8 @@ jobs:
               '                payload.put("text", text)',
               '                payload.put("timestamp", timestamp)',
               "",
-              "                val js = \"try { window.dispatchEvent(new CustomEvent('poketku:bank-notif', { detail: \" + payload.toString() + \" })); } catch (e) {}\"",
+              "                val quoted = JSONObject.quote(payload.toString())",
+              "                val js = \"try { window.dispatchEvent(new CustomEvent('poketku:bank-notif', { detail: JSON.parse(\" + quoted + \") })); } catch (e) {}\"",
               "                activity.runOnUiThread {",
               "                    try {",
               "                        webView.evaluateJavascript(js, null)",
@@ -221,6 +233,25 @@ jobs:
               "    override fun load() {",
               "        super.load()",
               "        instanceRef = WeakReference(this)",
+              "    }",
+              "",
+              "    @PluginMethod",
+              "    fun isNotificationAccessEnabled(call: PluginCall) {",
+              "        try {",
+              "            val pkgName = context.packageName",
+              "            val flat = Settings.Secure.getString(context.contentResolver, \"enabled_notification_listeners\") ?: \"\"",
+              "            val enabled = flat.split(\":\").any {",
+              "                val cn = ComponentName.unflattenFromString(it)",
+              "                cn != null && TextUtils.equals(pkgName, cn.packageName)",
+              "            }",
+              "            val ret = JSObject()",
+              '            ret.put("enabled", enabled)',
+              "            call.resolve(ret)",
+              "        } catch (e: Exception) {",
+              "            val ret = JSObject()",
+              '            ret.put("enabled", false)',
+              "            call.resolve(ret)",
+              "        }",
               "    }",
               "",
               "    @PluginMethod",
@@ -300,35 +331,109 @@ jobs:
           root = tree.getroot()
 
           perm_name = "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
-          has_perm = any(
-              el.get(f"{{{ANDROID_NS}}}name") == perm_name
-              for el in root.findall("uses-permission")
-          )
-          if not has_perm:
+          if not any(el.get(f"{{{ANDROID_NS}}}name") == perm_name for el in root.findall("uses-permission")):
               perm_el = ET.SubElement(root, "uses-permission")
               perm_el.set(f"{{{ANDROID_NS}}}name", perm_name)
 
           app_el = root.find("application")
           if app_el is not None:
               app_el.set(f"{{{ANDROID_NS}}}usesCleartextTraffic", "true")
-
-              has_service = any(
+              if not any(
                   el.get(f"{{{ANDROID_NS}}}name") in [".BankNotificationListener", f"{app_id}.BankNotificationListener"]
                   for el in app_el.findall("service")
-              )
-              if not has_service:
+              ):
                   svc = ET.SubElement(app_el, "service")
                   svc.set(f"{{{ANDROID_NS}}}name", ".BankNotificationListener")
                   svc.set(f"{{{ANDROID_NS}}}label", "PoketKu Bank Notification Listener")
                   svc.set(f"{{{ANDROID_NS}}}permission", perm_name)
                   svc.set(f"{{{ANDROID_NS}}}exported", "true")
-
                   intent_filter = ET.SubElement(svc, "intent-filter")
                   action = ET.SubElement(intent_filter, "action")
                   action.set(f"{{{ANDROID_NS}}}name", "android.service.notification.NotificationListenerService")
 
           ET.indent(tree, space="    ")
           tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+
+          bridge_script = """
+          <script id="poketku-native-bridge">
+          (function() {
+            if (window.__poketkuBridgeInstalled) return;
+            window.__poketkuBridgeInstalled = true;
+
+            function getGasUrl() {
+              try {
+                for (var i = 0; i < localStorage.length; i++) {
+                  var k = localStorage.key(i);
+                  var v = localStorage.getItem(k) || "";
+                  if (v.indexOf("https://script.google.com/macros/s/") === 0) return v.trim();
+                  if (v.indexOf("script.google.com/macros/s/") !== -1) {
+                    try {
+                      var parsed = JSON.parse(v);
+                      for (var pk in parsed) {
+                        if (typeof parsed[pk] === "string" && parsed[pk].indexOf("https://script.google.com/macros/s/") === 0) {
+                          return parsed[pk].trim();
+                        }
+                      }
+                    } catch (e) {}
+                  }
+                }
+              } catch (e) {}
+              return "";
+            }
+
+            async function sendNotifToGas(detail) {
+              var gasUrl = getGasUrl();
+              if (!gasUrl || !detail || !detail.text) return;
+              try {
+                await fetch(gasUrl, {
+                  method: "POST",
+                  headers: { "Content-Type": "text/plain;charset=utf-8" },
+                  body: JSON.stringify({
+                    action: "bank_notif",
+                    packageName: detail.packageName || "",
+                    text: detail.text || "",
+                    timestamp: detail.timestamp || Date.now()
+                  })
+                });
+              } catch (e) {}
+            }
+
+            window.addEventListener("poketku:bank-notif", function(ev) {
+              var detail = (ev && ev.detail) || {};
+              sendNotifToGas(detail);
+            });
+
+            function flushQueue() {
+              try {
+                var plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BankNotif;
+                if (plugin && typeof plugin.flushPendingNotifications === "function") {
+                  plugin.flushPendingNotifications();
+                }
+              } catch (e) {}
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+              setTimeout(flushQueue, 800);
+            });
+            document.addEventListener("visibilitychange", function() {
+              if (!document.hidden) setTimeout(flushQueue, 500);
+            });
+            window.addEventListener("focus", function() {
+              setTimeout(flushQueue, 500);
+            });
+          })();
+          </script>
+          """
+
+          for html_file in glob.glob("www/**/*.html", recursive=True) + glob.glob("*.html"):
+              if os.path.isfile(html_file):
+                  with open(html_file, "r", encoding="utf-8") as f:
+                      html = f.read()
+                  if "poketku-native-bridge" not in html and "</body>" in html:
+                      html = html.replace("</body>", bridge_script + "\n</body>")
+                      with open(html_file, "w", encoding="utf-8") as f:
+                          f.write(html)
+                      print("Suntik jambatan ke:", html_file)
 
           kotlin_fix_block = """
           allprojects {
@@ -341,33 +446,15 @@ jobs:
               }
           }
           """
+          for g_file in ["android/build.gradle", "android/app/build.gradle"]:
+              if os.path.exists(g_file):
+                  with open(g_file, "r", encoding="utf-8") as f:
+                      txt = f.read()
+                  if "force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'" not in txt:
+                      with open(g_file, "w", encoding="utf-8") as f:
+                          f.write(txt + "\n" + kotlin_fix_block.strip() + "\n")
 
-          root_gradle = "android/build.gradle"
-          if os.path.exists(root_gradle):
-              with open(root_gradle, "r", encoding="utf-8") as f:
-                  g_txt = f.read()
-              if "force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'" not in g_txt:
-                  with open(root_gradle, "w", encoding="utf-8") as f:
-                      f.write(g_txt + "\n" + kotlin_fix_block.strip() + "\n")
-
-          app_gradle = "android/app/build.gradle"
-          if os.path.exists(app_gradle):
-              with open(app_gradle, "r", encoding="utf-8") as f:
-                  a_txt = f.read()
-              if "configurations.all" not in a_txt:
-                  force_snip = """
-          configurations.all {
-              resolutionStrategy {
-                  force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
-                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
-                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
-              }
-          }
-          """.strip()
-                  with open(app_gradle, "w", encoding="utf-8") as f:
-                      f.write(a_txt + "\n" + force_snip + "\n")
-
-          print("Kotlin files, AndroidManifest.xml & Gradle kotlin-stdlib berjaya dikemas kini!")
+          print("Semua fail Kotlin, jambatan web, Manifest & Gradle berjaya dikemas kini!")
           PYEOF
 
       - name: Sync Web Assets to Android
